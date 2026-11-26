@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react'
 import { ChevronDown, LogOut, Search, ShoppingCart, SquareArrowRightIcon, UserRound } from 'lucide-react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Button } from '../ui/button'
 import { useAuthSession, useLogoutAccount } from '../../features/auth/auth.queries'
+import { nfts } from '../../features/catalog/catalog.data'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,22 +18,49 @@ export function TopBar() {
   const logoutMutation = useLogoutAccount()
   const navigate = useNavigate()
   const userName = session?.user?.name
+  const [cartOpen, setCartOpen] = useState(false)
+  const [cart, setCart] = useState<{ nftId: string; quantity: number }[]>([])
+  const cartKey = session ? `kurio.cart.${session.user.id}` : ''
+
+  useEffect(() => {
+    const syncCart = () => {
+      if (!cartKey) { setCart([]); return }
+      try { setCart(JSON.parse(localStorage.getItem(cartKey) ?? '[]')) } catch { setCart([]) }
+    }
+    syncCart()
+    window.addEventListener('kurio:cart-updated', syncCart)
+    window.addEventListener('storage', syncCart)
+    return () => {
+      window.removeEventListener('kurio:cart-updated', syncCart)
+      window.removeEventListener('storage', syncCart)
+    }
+  }, [cartKey])
+
+  function removeFromCart(nftId: string) {
+    const next = cart.filter((line) => line.nftId !== nftId)
+    setCart(next)
+    if (cartKey) localStorage.setItem(cartKey, JSON.stringify(next))
+    window.dispatchEvent(new Event('kurio:cart-updated'))
+  }
 
   return (
     <header className="mx-auto grid h-16 w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center border-b border-[var(--border-soft)] px-[4%] max-sm:px-[18px]">
-      <a className="font-sans text-[13px] font-bold tracking-[1.5px]" href="#inicio" aria-label="Kurio, início">KURIO</a>
+      <Link className="font-sans text-[13px] font-bold tracking-[1.5px]" to="/" hash="inicio" aria-label="Kurio, início">KURIO</Link>
       <nav className="hidden h-full items-center gap-8 sm:flex justify-self-center" aria-label="Navegação principal">
-        <a className="relative grid h-full place-items-center text-xs text-[var(--accent)] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[var(--accent)]" href="#inicio" aria-current="page">Início</a>
-        <a className="grid h-full place-items-center text-xs text-[var(--text-muted)] hover:text-[var(--text)]" href="#explorar">Mercado</a>
-        <a className="grid h-full place-items-center text-xs text-[var(--text-muted)] hover:text-[var(--text)]" href="#artistas">Criadores</a>
-        <a className="grid h-full place-items-center text-xs text-[var(--text-muted)] hover:text-[var(--text)]" href="#aprenda">Aprenda</a>
+        <Link className="relative grid h-full place-items-center text-xs text-[var(--accent)] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[var(--accent)]" to="/" hash="inicio">Início</Link>
+        <Link className="grid h-full place-items-center text-xs text-[var(--text-muted)] hover:text-[var(--text)]" to="/" hash="explorar">Mercado</Link>
+        <Link className="grid h-full place-items-center text-xs text-[var(--text-muted)] hover:text-[var(--text)]" to="/" hash="criadores">Criadores</Link>
+        <Link className="grid h-full place-items-center text-xs text-[var(--text-muted)] hover:text-[var(--text)]" to="/" hash="aprenda">Aprenda</Link>
       </nav>
       <div className="justify-self-end flex items-center gap-2">
-        <Button variant="ghost" size="icon-sm" className="relative text-[var(--text-muted)]" aria-label="Buscar"><Search /></Button>
-        <Button variant="ghost" size="icon-sm" className="relative text-[var(--text-muted)]" aria-label="Carrinho">
-          <ShoppingCart />
-          <i className="absolute -right-0.5 -top-0.5 grid size-3.5 place-items-center rounded-full bg-[var(--accent)] text-[9px] not-italic text-[#21150d]">6</i>
-        </Button>
+        <Button asChild variant="ghost" size="icon-sm" className="relative text-[var(--text-muted)]"><Link to="/" hash="explorar" aria-label="Buscar"><Search /></Link></Button>
+        <div className="relative">
+          <Button type="button" variant="ghost" size="icon-sm" className="relative text-[var(--text-muted)]" aria-label={`Carrinho, ${cart.reduce((sum, line) => sum + line.quantity, 0)} itens`} aria-expanded={cartOpen} onClick={() => setCartOpen((open) => !open)}>
+            <ShoppingCart />
+            {cart.length > 0 && <i className="absolute -right-0.5 -top-0.5 grid size-3.5 place-items-center rounded-full bg-[var(--accent)] text-[9px] not-italic text-[#21150d]">{cart.reduce((sum, line) => sum + line.quantity, 0)}</i>}
+          </Button>
+          {cartOpen && <div className="absolute right-0 top-11 z-50 w-72 rounded-sm border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl"><div className="mb-2 flex items-center justify-between"><strong className="font-display text-xs">Meu carrinho</strong><button type="button" onClick={() => setCartOpen(false)} className="text-[10px] text-[var(--text-muted)]">Fechar</button></div>{cart.length ? <ul className="max-h-64 space-y-2 overflow-auto">{cart.map((line) => { const nft = nfts.find((item) => item.id === line.nftId); return nft ? <li key={line.nftId} className="flex items-center gap-2 border-t border-[var(--border-soft)] pt-2"><img src={nft.image} alt="" className="size-10 rounded-sm object-cover" /><div className="min-w-0 flex-1"><Link to="/nft/$nftId" params={{ nftId: nft.id }} onClick={() => setCartOpen(false)} className="block truncate text-[10px] hover:text-[var(--accent)]">{nft.name}</Link><p className="m-0 text-[9px] text-[var(--text-muted)]">{line.quantity} × {nft.price.replace('.', ',')} ETH</p></div><button type="button" onClick={() => removeFromCart(line.nftId)} aria-label={`Remover ${nft.name}`} className="text-[9px] text-[#ff9b8f]">Remover</button></li> : null })}</ul> : <p className="py-5 text-center text-[10px] text-[var(--text-muted)]">Seu carrinho está vazio.</p>}{cart.length > 0 && <p className="mb-0 mt-3 border-t border-[var(--border-soft)] pt-2 text-right text-[10px] text-[var(--text-muted)]">Subtotal estimado <b className="text-[var(--accent)]">{cart.reduce((sum, line) => sum + Number(nfts.find((item) => item.id === line.nftId)?.price ?? 0) * line.quantity, 0).toFixed(2).replace('.', ',')} ETH</b></p>}</div>}
+        </div>
         {session && userName ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

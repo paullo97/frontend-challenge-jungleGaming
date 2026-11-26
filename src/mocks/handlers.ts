@@ -7,6 +7,8 @@ import {
   type RegisterPayload,
 } from "../features/auth/auth.types";
 import type { CollectorProfile, CollectorWallet, UpdateProfilePayload, WalletPayload, ChangePasswordPayload } from "../features/profile/profile.types";
+import { nfts } from "../features/catalog/catalog.data";
+import type { CatalogParams } from "../features/catalog/catalog.types";
 
 interface StoredUser extends AuthUser {
   passwordHash: string;
@@ -113,6 +115,45 @@ function validationError(message: string, field?: string) {
 
 export const handlers = [
   http.get("/api/health", () => HttpResponse.json({ status: "ok" })),
+
+  http.get("/api/nfts", ({ request }) => {
+    const url = new URL(request.url);
+    const params: CatalogParams = {
+      q: url.searchParams.get('q') || undefined,
+      category: url.searchParams.get('category') || undefined,
+      sort: (url.searchParams.get('sort') as CatalogParams['sort']) || 'recent',
+      page: Math.max(1, Number(url.searchParams.get('page')) || 1),
+      min: url.searchParams.get('min') || undefined,
+      max: url.searchParams.get('max') || undefined,
+      available: url.searchParams.get('available') === 'true' ? true : undefined,
+      auction: url.searchParams.get('auction') === 'true' ? true : undefined,
+    };
+    let results = [...nfts];
+    if (params.q) {
+      const term = params.q.toLocaleLowerCase('pt-BR');
+      results = results.filter((nft) => `${nft.name} ${nft.artist} ${nft.collection}`.toLocaleLowerCase('pt-BR').includes(term));
+    }
+    if (params.category && params.category !== 'Todas') results = results.filter((nft) => nft.category === params.category);
+    if (params.min) results = results.filter((nft) => Number(nft.price) >= Number(params.min));
+    if (params.max) results = results.filter((nft) => Number(nft.price) <= Number(params.max));
+    if (params.available) results = results.filter((nft) => nft.available > 0);
+    if (params.auction) results = results.filter((nft) => nft.auction);
+    if (params.sort === 'price-asc') results.sort((a, b) => Number(a.price) - Number(b.price));
+    else if (params.sort === 'price-desc') results.sort((a, b) => Number(b.price) - Number(a.price));
+    const pageSize = 9;
+    const total = results.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const page = Math.min(params.page ?? 1, totalPages);
+    const start = (page - 1) * pageSize;
+    return HttpResponse.json({ items: results.slice(start, start + pageSize), page, pageSize, total, totalPages });
+  }),
+
+  http.get("/api/nfts/:nftId", ({ params }) => {
+    const nft = nfts.find((item) => item.id === params.nftId);
+    return nft
+      ? HttpResponse.json(nft)
+      : HttpResponse.json({ error: { code: 'NOT_FOUND', message: 'NFT não encontrado.' } }, { status: 404 });
+  }),
 
   http.get("/api/auth/session", () => {
     const store = readStore();

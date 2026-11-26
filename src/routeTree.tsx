@@ -7,11 +7,13 @@ import type { QueryClient } from "@tanstack/react-query";
 import { HomePage } from "./views/HomePage";
 import { ProfilePage } from "./views/ProfilePage";
 import { WalletsPage } from "./views/WalletsPage";
+import { NFTDetailsPage } from "./views/NFTDetailsPage";
 import { NotFoundPage } from "./views/NotFoundPage";
 import type { AuthMode } from "./components/auth/auth.types";
 import { sessionQueryKey } from "./features/auth/auth.queries";
 import { getSession } from "./features/auth/auth.api";
 import { RootLayout } from "./components/layout/RootLayout";
+import type { CatalogParams } from "./features/catalog/catalog.types";
 
 async function requireSession(context: { queryClient: QueryClient }) {
   const session = await context.queryClient.query({
@@ -31,11 +33,17 @@ const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
 export const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  validateSearch: (search: Record<string, unknown>): { auth?: AuthMode } => ({
-    auth:
-      search.auth === "login" || search.auth === "register"
-        ? search.auth
-        : undefined,
+  validateSearch: (search: Record<string, unknown>): { auth?: AuthMode; returnNftId?: string } & CatalogParams => ({
+    auth: search.auth === "login" || search.auth === "register" ? search.auth : undefined,
+    returnNftId: typeof search.returnNftId === 'string' ? search.returnNftId : undefined,
+    q: typeof search.q === 'string' ? search.q : undefined,
+    category: typeof search.category === 'string' ? search.category : undefined,
+    sort: search.sort === 'price-asc' || search.sort === 'price-desc' ? search.sort : 'recent',
+    page: Number.isFinite(Number(search.page)) && Number(search.page) > 0 ? Math.floor(Number(search.page)) : 1,
+    min: typeof search.min === 'string' ? search.min : undefined,
+    max: typeof search.max === 'string' ? search.max : undefined,
+    available: search.available === true || search.available === 'true' ? true : undefined,
+    auction: search.auction === true || search.auction === 'true' ? true : undefined,
   }),
   component: HomePage,
 });
@@ -54,4 +62,10 @@ export const walletsRoute = createRoute({
   component: WalletsPage,
 });
 
-export const routeTree = rootRoute.addChildren([homeRoute, profileRoute, walletsRoute]);
+export const nftDetailsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/nft/$nftId",
+  component: NFTDetailsPage,
+});
+
+export const routeTree = rootRoute.addChildren([homeRoute, profileRoute, walletsRoute, nftDetailsRoute]);

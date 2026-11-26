@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from '@tanstack/react-router'
+import { Check, ChevronRight, Heart, Minus, Plus, Share2, ShoppingCart, Star, ZoomIn } from 'lucide-react'
+import { Button } from '../components/ui/button'
+import { NFTCard } from '../components/home/NFTCard'
+import { useAuthSession } from '../features/auth/auth.queries'
+import { nfts } from '../features/catalog/catalog.data'
+import { useNFT } from '../features/catalog/catalog.queries'
+import type { NFTItem } from '../features/catalog/catalog.types'
+
+function Price({ item }: { item: NFTItem }) {
+  return <span>{item.price.replace('.', ',')} ETH</span>
+}
+
+export function NFTDetailsPage() {
+  const { nftId } = useParams({ from: '/nft/$nftId' })
+  const { data: session } = useAuthSession()
+  const navigate = useNavigate()
+  const query = useNFT(nftId)
+  const [selectedImage, setSelectedImage] = useState(0)
+  const [quantity, setQuantity] = useState(1)
+  const [tab, setTab] = useState<'details' | 'reviews'>('details')
+  const [favorite, setFavorite] = useState(false)
+  const [notice, setNotice] = useState('')
+  const item = query.data
+  const images = item ? [item.image, item.image, item.image, item.image] : []
+
+  useEffect(() => {
+    setSelectedImage(0)
+    setQuantity(1)
+    setNotice('')
+    if (!session || !item) { setFavorite(false); return }
+    try {
+      const saved = JSON.parse(localStorage.getItem(`kurio.favorites.${session.user.id}`) ?? '[]') as string[]
+      setFavorite(saved.includes(item.id))
+    } catch { setFavorite(false) }
+  }, [item?.id, session?.user.id])
+
+  function toggleFavorite() {
+    if (!item) return
+    if (!session) { void navigate({ to: '/', search: { auth: 'login', returnNftId: item.id } }); return }
+    const key = `kurio.favorites.${session.user.id}`
+    const saved: string[] = JSON.parse(localStorage.getItem(key) ?? '[]')
+    const next = favorite ? saved.filter((id) => id !== item?.id) : [...new Set([...saved, item?.id])]
+    localStorage.setItem(key, JSON.stringify(next))
+    setFavorite(!favorite)
+  }
+
+  function addToCart() {
+    if (!item) return
+    if (!session) { void navigate({ to: '/', search: { auth: 'login', returnNftId: item.id } }); return }
+    const key = `kurio.cart.${session.user.id}`
+    const current = JSON.parse(localStorage.getItem(key) ?? '[]') as { nftId: string; quantity: number }[]
+    const existing = current.find((line) => line.nftId === item.id)
+    const next = existing
+      ? current.map((line) => line.nftId === item.id ? { ...line, quantity: Math.min(item.available, line.quantity + quantity) } : line)
+      : [...current, { nftId: item.id, quantity }]
+    localStorage.setItem(key, JSON.stringify(next))
+    window.dispatchEvent(new Event('kurio:cart-updated'))
+    setNotice(`${item.name} foi adicionado ao carrinho.`)
+  }
+
+  if (query.isPending) return <main className="mx-auto min-h-[70vh] max-w-[1440px] px-[6.4%] py-10 max-sm:px-[18px]"><div className="h-[480px] animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" /></main>
+  if (query.isError || !item) return <main className="mx-auto grid min-h-[70vh] max-w-[1440px] place-items-center px-5"><div className="text-center"><p className="mb-2 font-display text-xl font-bold">NFT não encontrado</p><p className="mb-5 text-xs text-[var(--text-muted)]">Esse item pode ter sido removido ou o endereço está incorreto.</p><Button asChild className="bg-[var(--accent)] text-[#21150d]"><Link to="/">Voltar ao mercado</Link></Button></div></main>
+
+  const related = nfts.filter((nft) => nft.id !== item.id && nft.category === item.category).slice(0, 5)
+  const galleryPosition = ['center', '45% 30%', 'center 70%', '60% center'][selectedImage]
+  const editionLabels = [...new Set([item.edition, `1/${item.supply}`, `${item.available} DISPONÍVEIS`])]
+
+  return (
+    <main className="mx-auto min-h-[70vh] w-full max-w-[1440px] px-[6.4%] pb-12 pt-7 max-sm:px-[18px]">
+      <div className="mb-5 flex items-center gap-2 text-[10px] text-[var(--text-muted)]"><Link to="/" className="hover:text-[var(--accent)]">Início</Link><ChevronRight size={12} /><Link to="/" hash="explorar" className="hover:text-[var(--accent)]">Mercado</Link><ChevronRight size={12} /><span className="truncate text-[var(--text)]">{item.name}</span></div>
+      <section className="grid gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(330px,.9fr)] lg:gap-8">
+        <div className="grid grid-cols-[58px_minmax(0,1fr)] gap-3 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-4">
+          <div className="flex flex-col gap-2">{images.map((image, index) => <button type="button" key={index} onClick={() => setSelectedImage(index)} aria-label={`Ver imagem ${index + 1}`} aria-pressed={selectedImage === index} className={`aspect-square overflow-hidden rounded-sm border ${selectedImage === index ? 'border-[var(--accent)]' : 'border-[var(--border-soft)]'}`}><img src={image} alt="" className="size-full object-cover" style={{ objectPosition: ['center', '50% 28%', 'center 75%', '60% center'][index] }} /></button>)}</div>
+          <div className="relative aspect-square overflow-hidden rounded-sm bg-[var(--surface)]"><img src={images[selectedImage]} alt={item.name} className="size-full object-cover" style={{ objectPosition: galleryPosition }} /><span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-[#17110fcf] text-[var(--text)]"><ZoomIn size={16} /></span></div>
+        </div>
+        <div className="space-y-4">
+          <div><p className="mb-1 text-[10px] text-[var(--text-muted)]">{item.collection} <span className="text-[var(--accent)]">· Coleção verificada</span></p><h1 className="font-display text-2xl font-bold sm:text-3xl">{item.name}</h1><div className="mt-2 flex flex-wrap items-center gap-3 text-[10px] text-[var(--text-muted)]"><span>Criado por <b className="text-[var(--text)]">{item.artist}</b> <span className="text-[var(--text-subtle)]">{item.artistHandle}</span></span><span className="inline-flex items-center gap-1 text-[var(--accent)]"><Star size={12} fill="currentColor" /> 4,9 <span className="text-[var(--text-muted)]">· {item.reviews} avaliações de colecionadores</span></span></div></div>
+          <div className="border-y border-[var(--border-soft)] py-4"><h2 className="mb-2 text-xs font-bold">Sobre este NFT:</h2><p className="font-mono text-[10px] leading-5 text-[#b69f83]">{item.description}</p><div className="mt-4"><p className="mb-2 text-[10px] font-bold">Edição:</p><div className="flex gap-2">{editionLabels.map((edition) => <span key={edition} className="rounded-full border border-[var(--border)] px-2 py-1 font-mono text-[9px] text-[var(--text-muted)]">{edition}</span>)}</div></div></div>
+          <div className="flex items-center gap-2"><Button type="button" variant="secondary" size="icon-sm" aria-label="Diminuir quantidade" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="bg-[var(--accent)] text-[#21150d]"><Minus size={15} /></Button><span aria-live="polite" className="min-w-7 text-center text-sm font-bold">{quantity}</span><Button type="button" variant="secondary" size="icon-sm" aria-label="Aumentar quantidade" disabled={quantity >= item.available} onClick={() => setQuantity((value) => Math.min(item.available, value + 1))} className="bg-[var(--accent)] text-[#21150d]"><Plus size={15} /></Button><span className="ml-2 text-[9px] text-[var(--text-subtle)]">Disponíveis: {item.available}</span></div>
+          <div className="flex flex-wrap items-center gap-2"><Button type="button" onClick={addToCart} className="h-9 min-w-32 bg-[var(--accent)] px-5 text-[10px] font-bold text-[#21150d] hover:bg-[var(--accent-hover)]"><ShoppingCart size={14} />Adicionar ao carrinho</Button><Button type="button" variant="outline" onClick={toggleFavorite} className="h-9 border-[var(--accent)] text-[10px] text-[var(--accent)]"><Heart size={14} fill={favorite ? 'currentColor' : 'none'} />{favorite ? 'Favoritado' : 'Favoritar'}</Button><Button type="button" variant="ghost" size="icon-sm" aria-label="Compartilhar NFT" onClick={() => { void navigator.clipboard?.writeText(window.location.href); setNotice('Link do NFT copiado.') }}><Share2 size={14} /></Button></div>
+          {notice && <p role="status" className="text-[10px] text-[var(--success)]">{notice}</p>}
+          <p className="text-[10px] text-[var(--text-subtle)]">ID do token: #{item.tokenId} <span className="mx-2">·</span> Rede: {item.blockchain}</p>
+          <p className="text-[10px] text-[var(--text-subtle)]">Preço atual: <strong className="text-sm text-[var(--accent)]"><Price item={item} /></strong>{item.previousPrice && <del className="ml-2">{item.previousPrice.replace('.', ',')} ETH</del>}</p>
+          <div className="rounded-sm border border-[var(--border-soft)] bg-[var(--surface)] p-3 text-[9px] leading-4 text-[var(--text-muted)]"><p className="mb-1 font-bold text-[var(--text)]">Informações da coleção</p><p>Coleção: <span className="text-[var(--accent)]">{item.collection}</span></p><p>Contrato: {item.contract}</p><p>Blockchain: {item.blockchain} <Check size={11} className="inline text-[var(--success)]" /></p></div>
+        </div>
+      </section>
+
+      <section className="mt-12 border-t border-[var(--border-soft)] pt-5">
+        <div role="tablist" aria-label="Informações do NFT" className="mb-5 flex gap-6 border-b border-[var(--border-soft)]"><button role="tab" aria-selected={tab === 'details'} onClick={() => setTab('details')} className={`pb-3 text-[11px] ${tab === 'details' ? 'border-b-2 border-[var(--accent)] font-bold text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>Detalhes do NFT</button><button role="tab" aria-selected={tab === 'reviews'} onClick={() => setTab('reviews')} className={`pb-3 text-[11px] ${tab === 'reviews' ? 'border-b-2 border-[var(--accent)] font-bold text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>Avaliações de colecionadores ({item.reviews})</button></div>
+        {tab === 'details' ? (
+          <div className="space-y-4 font-mono text-[10px] leading-5 text-[#b69f83]">
+            <p>{item.name} é uma obra digital original da coleção {item.collection}. Cada atributo foi armazenado nos metadados do token e verificado na rede {item.blockchain}. A obra explora identidade, movimento e luz em um mundo digital sem fronteiras.</p>
+            <p>A propriedade inclui a arte em alta resolução, lançamentos exclusivos para colecionadores e um registro permanente de procedência na rede. A edição é limitada e sua autenticidade pode ser verificada publicamente.</p>
+            <p><b className="text-[var(--text)]">Rede:</b><br />Registrado na {item.blockchain} com metadados armazenados no IPFS.</p>
+            <p><b className="text-[var(--text)]">Contrato:</b><br />Direitos autorais do criador: 5% nas vendas secundárias, pagos automaticamente.</p>
+            <p><b className="text-[var(--text)]">Atributos:</b> {(Array.isArray(item.attributes) ? item.attributes : []).map((attribute) => `${attribute.trait}: ${attribute.value}`).join(' · ') || 'Atributos não informados.'}</p>
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: Math.min(3, item.reviews) }).map((_, index) => (
+              <article key={index} className="rounded-sm border border-[var(--border-soft)] bg-[var(--surface)] p-4">
+                <div className="mb-2 flex items-center justify-between text-[10px]"><strong>Colecionador {['M. Oliveira', 'A. Santos', 'R. Lima'][index]}</strong><span className="text-[var(--accent)]">★★★★★</span></div>
+                <p className="text-[9px] leading-4 text-[var(--text-muted)]">Uma peça incrível, com acabamento e detalhes que ficam ainda melhores de perto.</p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+      <section className="mt-12"><div className="mb-4 flex items-end justify-between"><div><p className="mb-1 text-[9px] font-bold tracking-widest text-[var(--accent)]">VOCÊ TAMBÉM PODE GOSTAR</p><h2 className="font-display text-base font-bold">Mais obras desta coleção</h2></div><Link to="/" hash="explorar" className="text-[9px] text-[var(--accent)]">Ver mercado</Link></div><div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">{related.map((nft, index) => <NFTCard item={nft} index={index} key={nft.id} />)}</div></section>
+    </main>
+  )
+}

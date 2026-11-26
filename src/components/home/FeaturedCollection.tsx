@@ -1,36 +1,40 @@
-import { ArrowDownUp, ChevronDown } from 'lucide-react'
+import { ArrowDownUp, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '../ui/button'
-import macaco1 from '../../img/macaco1.png'
-import macaco2 from '../../img/macaco2.png'
-import macaco3 from '../../img/macaco3.png'
-import macaco4 from '../../img/macaco4.png'
 import { FiltersSidebar } from './FiltersSidebar'
-import { NFTCard, type NFTCardData } from './NFTCard'
+import { NFTCard } from './NFTCard'
+import { useCatalog } from '../../features/catalog/catalog.queries'
+import type { CatalogParams } from '../../features/catalog/catalog.types'
 
-const artworks: NFTCardData[] = [
-  { name: 'Macaco Cósmico #01', artist: 'Luna Costa', price: '0,85', image: macaco1 },
-  { name: 'Explorador Lunar #02', artist: 'Rafa Mello', price: '1,20', image: macaco2 },
-  { name: 'Guardião Noturno #03', artist: 'Nina Sato', price: '0,64', image: macaco3 },
-  { name: 'Frequência Solar #04', artist: 'Theo Luz', price: '1,45', image: macaco4 },
-  { name: 'Macaco Cósmico #05', artist: 'Luna Costa', price: '0,72', image: macaco1 },
-  { name: 'Explorador Lunar #06', artist: 'Bia Nunes', price: '0,95', image: macaco2 },
-]
-const categories = ['Todas', 'Arte 3D', 'Ilustração', 'Fotografia', 'Animação']
+interface FeaturedCollectionProps {
+  filters: CatalogParams
+  onChange: (filters: Partial<CatalogParams>) => void
+}
 
-export function FeaturedCollection() {
+export function FeaturedCollection({ filters, onChange }: FeaturedCollectionProps) {
+  const catalog = useCatalog(filters)
   return (
     <section className="grid grid-cols-1 gap-7 border-t border-[var(--border-soft)] py-8 md:grid-cols-[190px_minmax(0,1fr)] md:gap-9 lg:grid-cols-[210px_minmax(0,1fr)]" id="explorar">
-      <FiltersSidebar />
+      <FiltersSidebar filters={filters} onChange={onChange} />
       <div className="min-w-0">
-        <div className="flex items-end justify-between gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div><div className="font-mono text-[9px] font-bold tracking-[1.4px] text-[var(--accent)]">CURADORIA KURIO</div><h2 className="mb-1 mt-2 font-display text-xl font-bold tracking-tight">Obras em destaque</h2><p className="m-0 text-[10px] text-[var(--text-muted)]">Peças selecionadas para inspirar sua próxima coleção.</p></div>
-          <Button variant="outline" className="h-8 shrink-0 gap-2 border-[var(--border)] bg-[var(--surface)] px-2.5 text-[9px] text-[var(--text-muted)]"><ArrowDownUp size={14} /> Mais recentes <ChevronDown size={13} /></Button>
+          <label className="flex h-8 items-center gap-2 rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[9px] text-[var(--text-muted)]"><ArrowDownUp size={14} /><span className="sr-only">Ordenar por</span><select aria-label="Ordenar obras" value={filters.sort ?? 'recent'} onChange={(event) => onChange({ sort: event.currentTarget.value as CatalogParams['sort'] })} className="bg-transparent outline-none"><option value="recent">Mais recentes</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select><ChevronDown size={13} /></label>
         </div>
         <div className="my-4 flex gap-2 overflow-x-auto">
-          {categories.map((category, index) => <Button key={category} variant={index === 0 ? 'default' : 'outline'} size="sm" className={`h-8 shrink-0 rounded text-[9px] ${index === 0 ? 'border-[var(--accent)] bg-[var(--accent)] text-[#26190f] hover:bg-[var(--accent-hover)]' : 'border-[var(--border-soft)] bg-[var(--surface)] text-[var(--text-muted)]'}`}>{category}</Button>)}
+          {['Todas', 'Arte digital', 'Fotografia', 'Música', 'Arte 3D'].map((category) => <Button type="button" key={category} aria-pressed={(filters.category ?? 'Todas') === category} onClick={() => onChange({ category })} variant="outline" size="sm" className={`h-8 shrink-0 rounded text-[9px] ${(filters.category ?? 'Todas') === category ? 'border-[var(--accent)] bg-[var(--accent)] text-[#26190f] hover:bg-[var(--accent-hover)]' : 'border-[var(--border-soft)] bg-[var(--surface)] text-[var(--text-muted)]'}`}>{category}</Button>)}
         </div>
-        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">{artworks.map((item, index) => <NFTCard item={item} index={index} key={item.name} />)}</div>
-        <Button variant="outline" className="mx-auto mt-6 flex h-9 border-[var(--border)] bg-transparent text-[var(--text-muted)]">Carregar mais obras <ChevronDown size={15} /></Button>
+        {catalog.isPending ? <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">{Array.from({ length: 9 }, (_, i) => <div key={i} className="aspect-[.84] animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" />)}</div> : catalog.isError ? (
+          <div role="alert" className="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-6 text-xs text-[#ff9b8f]">Não foi possível carregar as obras. <button type="button" className="underline" onClick={() => void catalog.refetch()}>Tentar novamente</button></div>
+        ) : catalog.data?.items.length ? (
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">{catalog.data.items.map((item, index) => <NFTCard item={item} index={index} key={item.id} />)}</div>
+        ) : (
+          <div className="grid min-h-48 place-items-center rounded-sm border border-dashed border-[var(--border)] p-8 text-center"><div><h3 className="font-display text-sm font-bold">Nenhuma obra encontrada</h3><p className="mt-2 text-[10px] text-[var(--text-muted)]">Tente alterar a busca ou remover algum filtro.</p></div></div>
+        )}
+        {catalog.data && catalog.data.total > 0 && <div className="mt-6 flex flex-wrap items-center justify-between gap-3"><p className="text-[9px] text-[var(--text-subtle)]">Mostrando {catalog.data.items.length} de {catalog.data.total} obras</p><nav aria-label="Paginação do catálogo" className="flex items-center gap-1">{[
+          { page: Math.max(1, catalog.data.page - 1), label: <ChevronLeft size={13} />, disabled: catalog.data.page <= 1 },
+          ...Array.from({ length: catalog.data.totalPages }, (_, i) => ({ page: i + 1, label: String(i + 1), disabled: false })),
+          { page: Math.min(catalog.data.totalPages, catalog.data.page + 1), label: <ChevronRight size={13} />, disabled: catalog.data.page >= catalog.data.totalPages },
+        ].map((item, index) => <Button type="button" key={`${item.page}-${index}`} disabled={item.disabled} aria-current={item.page === catalog.data?.page && typeof item.label === 'string' ? 'page' : undefined} onClick={() => onChange({ page: item.page })} variant="outline" size="icon-xs" className={`size-7 rounded-sm border-[var(--border-soft)] text-[9px] ${item.page === catalog.data.page && typeof item.label === 'string' ? 'border-[var(--accent)] bg-[var(--accent)] text-[#21150d]' : 'bg-transparent text-[var(--text-muted)]'}`}>{item.label}</Button>)}</nav></div>}
       </div>
     </section>
   )
