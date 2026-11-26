@@ -1,8 +1,8 @@
-import React from "react";
 import ReactDOM from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { routeTree } from "./routeTree";
+import { setApiReady } from "./lib/api";
 import "./styles.css";
 
 const queryClient = new QueryClient({
@@ -17,19 +17,26 @@ declare module "@tanstack/react-router" {
   }
 }
 
-async function startApp() {
-  if (import.meta.env.DEV || import.meta.env.VITE_ENABLE_MOCKS === "true") {
-    const { worker } = await import("./mocks/browser");
-    await worker.start({ onUnhandledRequest: "bypass" });
-  }
+const apiReady =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_MOCKS === "true"
+    ? new Promise<void>((resolve, reject) => {
+        window.setTimeout(() => {
+          void import("./mocks/browser")
+            .then(({ worker }) =>
+              worker.start({ onUnhandledRequest: "bypass" }),
+            )
+            .then(() => resolve(), reject);
+        }, 0);
+      })
+    : Promise.resolve();
 
-  ReactDOM.createRoot(document.getElementById("root")!).render(
-    <React.StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </React.StrictMode>,
-  );
-}
+setApiReady(apiReady);
+void apiReady.catch((error: unknown) => {
+  console.error("Não foi possível iniciar os mocks da API.", error);
+});
 
-void startApp();
+ReactDOM.createRoot(document.getElementById("root")!).render(
+  <QueryClientProvider client={queryClient}>
+    <RouterProvider router={router} />
+  </QueryClientProvider>,
+);

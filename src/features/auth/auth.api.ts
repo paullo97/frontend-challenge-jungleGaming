@@ -1,4 +1,5 @@
 import { api } from "../../lib/api";
+import { readCart } from '../cart/cart.storage'
 import {
   isAuthSession,
   type AuthSession,
@@ -7,7 +8,7 @@ import {
 } from "./auth.types";
 
 export async function registerAccount(payload: RegisterPayload) {
-  const response = await api.post<AuthSession>("/auth/register", payload);
+  const response = await api.post<AuthSession>("/auth/register", { ...payload, guestCart: readCart('guest') });
   if (!isAuthSession(response.data))
     throw new Error("A API simulada retornou uma sessão inválida.");
   return response.data;
@@ -23,7 +24,7 @@ export async function logout() {
 }
 
 export async function loginAccount(payload: LoginPayload) {
-  const response = await api.post<AuthSession>("/auth/login", payload);
+  const response = await api.post<AuthSession>("/auth/login", { ...payload, guestCart: readCart('guest') });
   if (!isAuthSession(response.data))
     throw new Error("A API simulada retornou uma sessão inválida.");
   return response.data;

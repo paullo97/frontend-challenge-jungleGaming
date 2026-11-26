@@ -2,6 +2,7 @@ import { ProfileForm } from '../components/profile/ProfileForm'
 import { ProfileSidebar } from '../components/profile/ProfileSidebar'
 import { useAuthSession } from '../features/auth/auth.queries'
 import { useProfile } from '../features/profile/profile.queries'
+import { Button } from '../components/ui/button'
 
 export function ProfilePage() {
   const { data: session } = useAuthSession()
@@ -20,7 +21,7 @@ export function ProfilePage() {
           ) : profileQuery.isError ? (
             <div className="space-y-3 text-xs text-[#ff9b8f]" role="alert">
               <p>Não foi possível carregar os dados do perfil.</p>
-              <button type="button" className="text-[var(--accent)] underline" onClick={() => void profileQuery.refetch()}>Tentar novamente</button>
+              <Button type="button" variant="link" size="xs" className="h-auto min-h-0 rounded-none bg-transparent px-0 py-0 text-[var(--accent)] underline" onClick={() => void profileQuery.refetch()}>Tentar novamente</Button>
             </div>
           ) : profileQuery.data ? (
             <ProfileForm key={profileQuery.data.userId} profile={profileQuery.data} />

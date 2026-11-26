@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { AlertTriangle, Archive, Heart, LogOut, MapPin, ShoppingCart, UserRound, WandSparkles } from 'lucide-react'
 import { useLogoutAccount } from '../../features/auth/auth.queries'
+import { Button } from '../ui/button'
 
 export type ProfileSection = 'profile' | 'wallets'
 
@@ -47,9 +48,9 @@ export function ProfileSidebar({ active }: ProfileSidebarProps) {
             <Icon size={14} />{label}
           </div>
         ))}
-        <button type="button" onClick={logout} disabled={logoutMutation.isPending} className="flex min-h-9 w-full items-center gap-2.5 bg-[var(--surface-raised)] px-3 text-left text-xs text-[var(--accent)] hover:bg-[var(--surface-hover)] disabled:opacity-60">
+        <Button type="button" variant="ghost" size="sm" onClick={logout} disabled={logoutMutation.isPending} className="flex min-h-9 w-full justify-start rounded-none bg-[var(--surface-raised)] px-3 text-left text-xs text-[var(--accent)] hover:bg-[var(--surface-hover)] disabled:opacity-60">
           <LogOut size={14} />{logoutMutation.isPending ? 'Saindo…' : 'Sair'}
-        </button>
+        </Button>
         {logoutError && <p role="alert" className="px-3 py-2 text-[10px] text-[#ff9b8f]">{logoutError}</p>}
       </nav>
     </aside>

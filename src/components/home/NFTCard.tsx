@@ -39,7 +39,7 @@ export function NFTCard({ item, index }: NFTCardProps) {
     <Card className="group min-w-0 gap-0 overflow-hidden rounded-sm border-[var(--border-soft)] bg-[var(--surface)] p-1.5 transition duration-200 hover:-translate-y-0.5 hover:border-[#68482f]">
       <div className="relative aspect-square overflow-hidden rounded bg-[var(--surface-raised)]">
         <Link to="/nft/$nftId" params={{ nftId: item.id }} aria-label={`Ver detalhes de ${item.name}`} className="block size-full">
-          <img className="size-full object-cover transition duration-300 group-hover:scale-[1.03]" src={item.image} alt={item.name} loading="lazy" />
+          <img className="size-full object-cover transition duration-300 group-hover:scale-[1.03]" src={item.image} alt={item.name} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : undefined} />
         </Link>
         <Button type="button" variant="ghost" size="icon-xs" onClick={toggleFavorite} className={`absolute right-1.5 top-1.5 rounded-full bg-[#17110fbf] ${isFavorite ? 'text-[var(--accent)]' : 'text-[var(--text)]'}`} aria-label={isFavorite ? `Remover ${item.name} dos favoritos` : `Adicionar ${item.name} aos favoritos`}><Heart fill={isFavorite ? 'currentColor' : 'none'} /></Button>
         {index === 0 && <Badge className="absolute left-1.5 top-1.5 rounded bg-[var(--accent)] px-1.5 py-1 text-[7px] font-extrabold tracking-wide text-[#21150d]">EM ALTA</Badge>}

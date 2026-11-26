@@ -265,11 +265,11 @@ A entrega deve executar a partir de um checkout limpo, sem depender de serviços
 
 O modo `mocked` está ativado nos comandos `npm run dev` e `npm run build`. O cadastro é enviado pelo Axios para `POST /api/auth/register`; o MSW valida os dados, rejeita e-mails duplicados com HTTP 409 e cria uma sessão simulada. O TanStack Query mantém essa sessão em cache e o endpoint `GET /api/auth/session` a recupera após refresh.
 
-Para executar localmente, use `npm install` e `npm run dev`. O modal está disponível em `/?auth=login` e `/?auth=register`. Para testar conflito de cadastro, crie uma conta e tente cadastrar o mesmo e-mail novamente. Para resetar o estado de demonstração no console do navegador, execute `localStorage.removeItem('kurio.mock-auth.v1')` e recarregue a página.
+Para executar localmente, use `npm install` e `npm run dev`. O comando carrega `.env.mocked`, que ativa os mocks com `VITE_ENABLE_MOCKS=true`; `VITE_API_URL` assume `/api` e `VITE_SOCKET_URL` assume a origem atual quando não são definidos. Não há usuário pré-semeado: cadastre uma conta com e-mail fictício (por exemplo, `colecionador@example.test`) e uma senha criada para o teste. O modal está disponível em `/?auth=login` e `/?auth=register`. Para testar conflito de cadastro, crie uma conta e tente cadastrar o mesmo e-mail novamente. Para resetar o estado de demonstração no console do navegador, execute `localStorage.removeItem('kurio.mock-auth.v1')` e recarregue a página.
 
 O MSW persiste usuário, perfil, carteiras e sessão localmente. Login e logout usam `POST /api/auth/login` e `POST /api/auth/logout`; ao sair, a sessão é removida e os usuários fictícios são preservados. Os dados de perfil usam `GET/PUT /api/profile`; a troca de senha usa `PUT /api/profile/password`; as carteiras usam `GET/POST /api/wallets` e `PATCH/DELETE /api/wallets/:walletId`. Como o armazenamento é separado por usuário, perfil e carteiras continuam disponíveis depois de sair e entrar novamente naquela conta. A senha não é armazenada em texto puro; o mock guarda um derivado PBKDF2 para a simulação. Isso não substitui autenticação e armazenamento seguros no servidor. Os provedores sociais ainda não estão conectados à API simulada.
 
-O catálogo usa `GET /api/nfts` com busca, categoria, faixa de preço, disponibilidade, leilão, ordenação e página nos parâmetros da URL; o detalhe usa `GET /api/nfts/:nftId`. Favoritos e carrinho são armazenados localmente por conta para esta simulação. O resumo do TopBar abre o carrinho completo (`/cart`), que oferece ajuste de quantidade, remoção e cupom demonstrativo `KURIO10`. O checkout (`/checkout`) lê os dados do perfil e as carteiras salvas; quando há campos obrigatórios ausentes, orienta completar o perfil ou cadastrar uma carteira antes de confirmar. A confirmação (`/order-confirmation`) registra um pedido e identificador de transação fictícios no navegador e é exibida sem TopBar ou rodapé; nenhum ativo ou valor é transferido na blockchain. As inscrições da newsletter, redes sociais, suporte e conteúdo editorial são apenas apresentados visualmente e não enviam dados nem abrem páginas de serviço.
+O catálogo usa `GET /api/nfts` com busca, categoria, faixa de preço, disponibilidade, leilão, ordenação e página nos parâmetros da URL; o detalhe usa `GET /api/nfts/:nftId`. Favoritos, carrinho, cotações e pedidos usam endpoints REST simulados pelo MSW e persistem por conta no armazenamento local do mock. O resumo do TopBar abre o carrinho completo (`/cart`), que oferece ajuste de quantidade, remoção e cupom demonstrativo `KURIO10`. O checkout (`/checkout`) lê os dados do perfil e as carteiras salvas; quando há campos obrigatórios ausentes, orienta completar o perfil ou cadastrar uma carteira antes de confirmar. A confirmação (`/order-confirmation`) mostra o pedido persistido pelo endpoint e um identificador de transação fictício, sem TopBar ou rodapé; nenhum ativo ou valor é transferido na blockchain. As inscrições da newsletter, redes sociais, suporte e conteúdo editorial são apenas apresentados visualmente e não enviam dados nem abrem páginas de serviço.
 
 ### Rotas implementadas
 
@@ -300,15 +300,16 @@ Instale as dependências e execute:
 
 ```bash
 npm install
-npm run test:e2e             # desktop e mobile
+npm run test:e2e             # desktop, tablet e mobile
 npm run test:e2e:desktop     # somente desktop
+npm run test:e2e:tablet      # somente tablet
 npm run test:e2e:mobile      # somente mobile
 npm run test:e2e:ui          # interface interativa do Playwright
 ```
 
-A suíte contém 24 cenários (48 execuções nos dois projetos Chromium): catálogo/histórico/404, conta e expiração, isolamento entre usuários, perfil/avatar/senha/carteiras, favoritos, carrinho/cupom, bloqueio de checkout sem perfil/carteira, compra confirmada, recusa e timeout recuperável, eventos Socket.IO com deduplicação e atualização de pedido, carregamento/erro/retentativa e navegação/foco de diálogo. Quatro telas (início, detalhe, carrinho e pagamento) têm baselines visuais versionadas para desktop e mobile em `tests/e2e/visual.spec.ts-snapshots/`. Use `npx playwright test --update-snapshots` após uma alteração visual revisada. Relatórios HTML e traces de falhas são gerados localmente em `playwright-report/` e `test-results/`.
+A suíte contém 30 cenários executados em três projetos Chromium (90 execuções): desktop 1440 px, tablet 768 px e mobile 390 px. Cobre catálogo/histórico/404, conta e expiração, isolamento entre usuários, perfil/avatar/senha/carteiras, favoritos com rollback após erro, carrinho/cupom, bloqueio de checkout sem perfil/carteira, compra confirmada, recusa e timeout recuperável, contratos REST, eventos Socket.IO com deduplicação e atualização de pedido, carregamento/erro/retentativa e foco de diálogo. Quatro telas (início, detalhe, carrinho e pagamento) têm 12 baselines visuais versionadas (quatro por viewport) em `tests/e2e/visual.spec.ts-snapshots/`. Use `npx playwright test --update-snapshots` após uma alteração visual revisada. Relatórios HTML e traces de falhas são gerados localmente em `playwright-report/` e `test-results/`.
 
-Os cenários de demonstração usados pela suíte são selecionados em `sessionStorage` pela chave `kurio.test-scenario`: `catalog-slow`, `catalog-http-error`, `nft-update`, `nft-update-duplicates`, `order-confirmed`, `order-rejected`, `payment-error` e `payment-timeout`. Para simular um cenário manualmente, defina essa chave no console do navegador e recarregue a página; remova-a para voltar ao cenário padrão.
+Os cenários de demonstração usados pela suíte são selecionados em `sessionStorage` pela chave `kurio.test-scenario`: `catalog-slow`, `catalog-http-error`, `favorites-error`, `nft-update`, `nft-update-duplicates`, `order-confirmed`, `order-rejected`, `payment-error` e `payment-timeout`. Para simular um cenário manualmente, defina essa chave no console do navegador e recarregue a página; remova-a para voltar ao cenário padrão.
 
 ### Lighthouse
 
@@ -324,11 +325,11 @@ O comando gera o build otimizado, inicia o preview e executa as 12 medições. O
 
 | Página / perfil | Performance | Accessibility | Best Practices | SEO | LCP mediano | CLS mediano | TBT mediano |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Início / mobile | 88 | 98 | 96 | 100 | 3.528 ms | 0,000 | 172 ms |
-| Início / desktop | 100 | 98 | 96 | 100 | 790 ms | 0,000 | 0 ms |
-| Detalhe / mobile | 91 | 100 | 96 | 100 | 3.449 ms | 0,034 | 105 ms |
-| Detalhe / desktop | 100 | 100 | 96 | 100 | 766 ms | 0,016 | 0 ms |
+| Início / mobile | 79 | 100 | 96 | 100 | 4.767 ms | 0,000 | 249 ms |
+| Início / desktop | 99 | 98 | 96 | 100 | 941 ms | 0,000 | 15 ms |
+| Detalhe / mobile | 83 | 100 | 96 | 100 | 3.826 ms | 0,000 | 282 ms |
+| Detalhe / desktop | 100 | 100 | 96 | 100 | 777 ms | 0,000 | 0 ms |
 
-A única meta ainda abaixo do critério é Performance no início mobile (88 vs. 90). O gargalo medido é o LCP de 3,53 s junto ao processamento inicial de JavaScript. O bundle principal tem cerca de 202 KB gzip e o chunk do MSW, necessário para o cenário auditado, tem cerca de 105 KB gzip. As imagens já são WebP com preload; o próximo ganho viria de reduzir/dividir o JavaScript inicial sem retirar o MSW do cenário.
+As duas páginas mobile continuam abaixo da meta de Performance (início 79 e detalhe 83, meta 90). Os relatórios apontam LCP alto (3,83–4,77 s) e trabalho de JavaScript/main thread como os principais sinais; a descoberta e o carregamento da imagem LCP não aparecem como oportunidade relevante. O bundle principal mede cerca de 196 KB gzip e o chunk do MSW, necessário para o cenário auditado, cerca de 108 KB gzip. Não foram removidos mocks nem conteúdo para elevar a pontuação; este requisito permanece pendente.
 
 Para a descrição das rotas, contratos REST e Socket.IO, estado, estratégia de cache e limitações, consulte [`ARCHITECTURE.md`](./ARCHITECTURE.md).

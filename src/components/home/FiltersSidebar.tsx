@@ -32,13 +32,13 @@ export function FiltersSidebar({ filters, onChange }: FiltersSidebarProps) {
   return (
     <aside className="border-b border-[var(--border-soft)] pb-5 md:border-b-0 md:border-r md:pb-0 md:pr-5">
       <div className="mb-4 flex items-center gap-2"><SlidersHorizontal size={15} /><b className="font-display text-xs">Filtros</b><Button type="button" variant="link" size="xs" className="ml-auto text-[10px] text-[var(--accent)]" onClick={() => { setMin(''); setMax(''); setTerm(''); onChange({ q: undefined, category: 'Todas', min: undefined, max: undefined, available: undefined, auction: undefined }) }}>Limpar</Button></div>
-      <form onSubmit={submitSearch} className="flex h-9 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 text-[var(--text-subtle)]"><Search size={15} /><Input aria-label="Buscar obras" value={term} onChange={(event) => setTerm(event.currentTarget.value)} className="h-full border-0 bg-transparent px-0 text-[10px] shadow-none focus-visible:ring-0" placeholder="Buscar obras..." /><button className="sr-only" type="submit">Buscar</button><kbd className="whitespace-nowrap rounded border border-[var(--border)] px-1 text-[8px]">↵</kbd></form>
+      <form onSubmit={submitSearch} className="flex h-9 items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 text-[var(--text-subtle)]"><Search size={15} /><Input aria-label="Buscar obras" value={term} onChange={(event) => setTerm(event.currentTarget.value)} className="h-full border-0 bg-transparent px-0 text-[10px] shadow-none focus-visible:ring-0" placeholder="Buscar obras..." /><Button variant="ghost" size="xs" className="sr-only" type="submit">Buscar</Button><kbd className="whitespace-nowrap rounded border border-[var(--border)] px-1 text-[8px]">↵</kbd></form>
       <div className="border-b border-[var(--border-soft)] py-5">
         <h3 className="mb-3 font-display text-[10px] font-bold">Categorias</h3>
         {categories.map((category, index) => (
-          <button type="button" aria-pressed={(filters.category ?? 'Todas') === category} onClick={() => onChange({ category })} className={`flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-[10px] ${(filters.category ?? 'Todas') === category ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--text-muted)] hover:bg-[var(--surface-hover)]'}`} key={category}>
+          <Button type="button" variant="ghost" size="xs" aria-pressed={(filters.category ?? 'Todas') === category} onClick={() => onChange({ category })} className={`flex h-auto min-h-0 w-full items-center justify-between rounded px-2 py-1.5 text-left text-[10px] ${(filters.category ?? 'Todas') === category ? 'bg-[var(--accent-soft)] text-[var(--accent)] hover:bg-[var(--accent-soft)]' : 'bg-transparent text-[var(--text-muted)] hover:bg-[var(--surface-hover)]'}`} key={category}>
             <span>{category}</span><small className="text-[9px] text-[var(--text-subtle)]">{counts[index]}</small>
-          </button>
+          </Button>
         ))}
       </div>
       <form className="border-b border-[var(--border-soft)] py-5" onSubmit={(event) => { event.preventDefault(); onChange({ min: min || undefined, max: max || undefined }) }}>

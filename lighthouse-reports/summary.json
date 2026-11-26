@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26T05:38:38.942Z",
+  "generatedAt": "2026-11-26T15:49:09.393Z",
   "baseUrl": "http://127.0.0.1:4174",
   "config": {
     "categories": [
@@ -30,41 +30,41 @@
   "medians": {
     "home-mobile": {
       "scores": {
-        "performance": 88,
-        "accessibility": 98,
-        "best-practices": 96,
-        "seo": 100
-      },
-      "metrics": {
-        "lcpMs": 3527.9955,
-        "cls": 0,
-        "tbtMs": 171.50149999999996
-      }
-    },
-    "home-desktop": {
-      "scores": {
-        "performance": 100,
-        "accessibility": 98,
-        "best-practices": 96,
-        "seo": 100
-      },
-      "metrics": {
-        "lcpMs": 789.6677500000001,
-        "cls": 0,
-        "tbtMs": 0
-      }
-    },
-    "nftDetail-mobile": {
-      "scores": {
-        "performance": 91,
+        "performance": 79,
         "accessibility": 100,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 3449.39825,
-        "cls": 0.03443910114840436,
-        "tbtMs": 105
+        "lcpMs": 4766.5082999999995,
+        "cls": 0,
+        "tbtMs": 248.5
+      }
+    },
+    "home-desktop": {
+      "scores": {
+        "performance": 99,
+        "accessibility": 98,
+        "best-practices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "lcpMs": 940.87735,
+        "cls": 0,
+        "tbtMs": 14.5
+      }
+    },
+    "nftDetail-mobile": {
+      "scores": {
+        "performance": 83,
+        "accessibility": 100,
+        "best-practices": 96,
+        "seo": 100
+      },
+      "metrics": {
+        "lcpMs": 3826.3468999999996,
+        "cls": 0,
+        "tbtMs": 282.35569999999996
       }
     },
     "nftDetail-desktop": {
@@ -75,8 +75,8 @@
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 765.67805,
-        "cls": 0.01602204750635934,
+        "lcpMs": 777.49945,
+        "cls": 0,
         "tbtMs": 0
       }
     }
@@ -89,15 +89,15 @@
       "reportHtml": "lighthouse-reports/home-mobile-1.report.html",
       "reportJson": "lighthouse-reports/home-mobile-1.report.json",
       "scores": {
-        "performance": 88,
-        "accessibility": 98,
+        "performance": 67,
+        "accessibility": 100,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 3563.6444,
+        "lcpMs": 5635.8518,
         "cls": 0,
-        "tbtMs": 182.5
+        "tbtMs": 495.5
       },
       "environment": {
         "lighthouseVersion": "13.6.0",
@@ -111,15 +111,15 @@
       "reportHtml": "lighthouse-reports/home-mobile-2.report.html",
       "reportJson": "lighthouse-reports/home-mobile-2.report.json",
       "scores": {
-        "performance": 89,
-        "accessibility": 98,
+        "performance": 79,
+        "accessibility": 100,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 3522.56465,
+        "lcpMs": 4766.5082999999995,
         "cls": 0,
-        "tbtMs": 168.47844999999995
+        "tbtMs": 234.16389999999956
       },
       "environment": {
         "lighthouseVersion": "13.6.0",
@@ -133,15 +133,15 @@
       "reportHtml": "lighthouse-reports/home-mobile-3.report.html",
       "reportJson": "lighthouse-reports/home-mobile-3.report.json",
       "scores": {
-        "performance": 88,
-        "accessibility": 98,
+        "performance": 79,
+        "accessibility": 100,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 3527.9955,
+        "lcpMs": 4643.718075,
         "cls": 0,
-        "tbtMs": 171.50149999999996
+        "tbtMs": 248.5
       },
       "environment": {
         "lighthouseVersion": "13.6.0",
@@ -155,15 +155,15 @@
       "reportHtml": "lighthouse-reports/home-desktop-1.report.html",
       "reportJson": "lighthouse-reports/home-desktop-1.report.json",
       "scores": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 98,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 789.6677500000001,
+        "lcpMs": 930.6493,
         "cls": 0,
-        "tbtMs": 0
+        "tbtMs": 13
       },
       "environment": {
         "lighthouseVersion": "13.6.0",
@@ -177,15 +177,15 @@
       "reportHtml": "lighthouse-reports/home-desktop-2.report.html",
       "reportJson": "lighthouse-reports/home-desktop-2.report.json",
       "scores": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 98,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 791.7242,
+        "lcpMs": 1039.5785999999998,
         "cls": 0,
-        "tbtMs": 0
+        "tbtMs": 17.447324999999978
       },
       "environment": {
         "lighthouseVersion": "13.6.0",
@@ -199,15 +199,15 @@
       "reportHtml": "lighthouse-reports/home-desktop-3.report.html",
       "reportJson": "lighthouse-reports/home-desktop-3.report.json",
       "scores": {
-        "performance": 100,
+        "performance": 99,
         "accessibility": 98,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 788.2508,
+        "lcpMs": 940.87735,
         "cls": 0,
-        "tbtMs": 0
+        "tbtMs": 14.5
       },
       "environment": {
         "lighthouseVersion": "13.6.0",
@@ -221,15 +221,15 @@
       "reportHtml": "lighthouse-reports/nftDetail-mobile-1.report.html",
       "reportJson": "lighthouse-reports/nftDetail-mobile-1.report.json",
       "scores": {
-        "performance": 90,
+        "performance": 81,
         "accessibility": 100,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 3449.39825,
-        "cls": 0.03443910114840436,
-        "tbtMs": 111.50000000000045
+        "lcpMs": 3826.3468999999996,
+        "cls": 0,
+        "tbtMs": 335.21770000000004
       },
       "environment": {
         "lighthouseVersion": "13.6.0",
@@ -243,15 +243,15 @@
       "reportHtml": "lighthouse-reports/nftDetail-mobile-2.report.html",
       "reportJson": "lighthouse-reports/nftDetail-mobile-2.report.json",
       "scores": {
-        "performance": 91,
+        "performance": 83,
         "accessibility": 100,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 3445.2311,
-        "cls": 0.03443910114840436,
-        "tbtMs": 105
+        "lcpMs": 3834.9329,
+        "cls": 0,
+        "tbtMs": 282.35569999999996
       },
       "environment": {
         "lighthouseVersion": "13.6.0",
@@ -265,15 +265,15 @@
       "reportHtml": "lighthouse-reports/nftDetail-mobile-3.report.html",
       "reportJson": "lighthouse-reports/nftDetail-mobile-3.report.json",
       "scores": {
-        "performance": 91,
+        "performance": 85,
         "accessibility": 100,
         "best-practices": 96,
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 3451.9118999999996,
-        "cls": 0.03443910114840436,
-        "tbtMs": 96
+        "lcpMs": 3776.1657,
+        "cls": 0,
+        "tbtMs": 219.5
       },
       "environment": {
         "lighthouseVersion": "13.6.0",
@@ -293,8 +293,8 @@
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 765.67805,
-        "cls": 0.01602204750635934,
+        "lcpMs": 779.41315,
+        "cls": 0,
         "tbtMs": 0
       },
       "environment": {
@@ -315,8 +315,8 @@
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 767.3641,
-        "cls": 0.01602204750635934,
+        "lcpMs": 773.2963,
+        "cls": 0,
         "tbtMs": 0
       },
       "environment": {
@@ -337,8 +337,8 @@
         "seo": 100
       },
       "metrics": {
-        "lcpMs": 765.0350500000001,
-        "cls": 0.01602204750635934,
+        "lcpMs": 777.49945,
+        "cls": 0,
         "tbtMs": 0
       },
       "environment": {

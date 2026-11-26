@@ -1,9 +1,12 @@
 import { test, expect } from '@playwright/test'
-import { openClean } from './helpers'
+import { openClean, register } from './helpers'
 
 test.beforeEach(async ({ page }) => openClean(page))
 
 test('combina busca, categoria, faixa de preço e ordenação na URL', async ({ page }) => {
+  if ((page.viewportSize()?.width ?? 0) < 640) {
+    await page.getByText('Busca e filtros avançados').click()
+  }
   const search = page.getByRole('textbox', { name: 'Buscar obras' })
   await search.fill('Ape')
   await search.press('Enter')
@@ -20,6 +23,9 @@ test('combina busca, categoria, faixa de preço e ordenação na URL', async ({ 
   await expect(page).toHaveURL(/sort=price-desc/)
   await expect(search).toHaveValue('Ape')
   await page.reload()
+  if ((page.viewportSize()?.width ?? 0) < 640) {
+    await page.getByText('Busca e filtros avançados').click()
+  }
   await expect(page.getByLabel('Ordenar obras')).toHaveValue('price-desc')
   await expect(search).toHaveValue('Ape')
 })
@@ -34,6 +40,9 @@ test('paginação é combinada com histórico e restaura a página ao voltar', a
 })
 
 test('mostra estado vazio quando a busca não encontra obras', async ({ page }) => {
+  if ((page.viewportSize()?.width ?? 0) < 640) {
+    await page.getByText('Busca e filtros avançados').click()
+  }
   const search = page.getByRole('textbox', { name: 'Buscar obras' })
   await search.fill('obra-que-nao-existe-xyz')
   await search.press('Enter')
@@ -44,7 +53,7 @@ test('abre um detalhe por URL direta e trata um identificador inexistente', asyn
   await page.goto('/nft/kurio-001')
   await expect(page.getByRole('heading', { name: 'Emerald Ape #042' })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Detalhes do NFT' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Aumentar quantidade' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Aumentar quantidade' }).first()).toBeVisible()
 
   await page.goto('/nft/nft-inexistente')
   await expect(page.getByText('NFT não encontrado')).toBeVisible()
@@ -60,8 +69,33 @@ test('favorito é salvo por conta e continua selecionado após atualizar o detal
   await page.getByRole('button', { name: 'Criar conta', exact: true }).last().click()
   await expect(page).toHaveURL(/\/profile$/)
   await page.goto('/nft/kurio-001')
-  await page.getByRole('button', { name: 'Favoritar' }).click()
-  await expect(page.getByRole('button', { name: 'Favoritado' })).toBeVisible()
+  const isMobile = (page.viewportSize()?.width ?? 0) < 640
+  await page.getByRole('button', { name: isMobile ? 'Adicionar aos favoritos' : 'Favoritar' }).click()
+  await expect(page.getByRole('button', { name: isMobile ? 'Remover dos favoritos' : 'Favoritado' })).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Favoritado' })).toBeVisible()
+  await expect(page.getByRole('button', { name: isMobile ? 'Remover dos favoritos' : 'Favoritado' })).toBeVisible()
+})
+
+test('reverte o favorito otimista quando a API falha', async ({ page }) => {
+  await page.evaluate(() => sessionStorage.setItem('kurio.test-scenario', 'favorites-error'))
+  await register(page, 'favoritos-falha@example.test', 'Favoritos')
+  await page.goto('/nft/kurio-001')
+  const isMobile = (page.viewportSize()?.width ?? 0) < 640
+  await page.getByRole('button', { name: isMobile ? 'Adicionar aos favoritos' : 'Favoritar' }).click()
+  await expect(page.getByRole('button', { name: isMobile ? 'Remover dos favoritos' : 'Favoritado' })).toBeVisible()
+  await expect(page.getByRole('status')).toHaveText('Não foi possível atualizar seus favoritos. Tente novamente.')
+  await expect(page.getByRole('button', { name: isMobile ? 'Adicionar aos favoritos' : 'Favoritar' })).toBeEnabled()
+  const favorites = await page.evaluate(async () => (await fetch('/api/favorites')).json())
+  expect(favorites).not.toContain('kurio-001')
+})
+
+test('mobile expõe busca e filtros avançados do catálogo', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openClean(page)
+  await page.getByText('Busca e filtros avançados').click()
+  await expect(page.getByRole('textbox', { name: 'Buscar obras' })).toBeVisible()
+  await page.getByRole('textbox', { name: 'Buscar obras' }).fill('Emerald')
+  await page.getByRole('textbox', { name: 'Buscar obras' }).press('Enter')
+  await expect(page).toHaveURL(/q=Emerald/)
+  await expect(page.getByText('Emerald Ape #042')).toBeVisible()
 })

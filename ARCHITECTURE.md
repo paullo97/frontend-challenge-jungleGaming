@@ -20,7 +20,7 @@ As ilustrações originais continuam em PNG em `src/img`; a interface usa deriva
 ## Dados e contratos
 
 - A camada de interface usa Axios para chamadas REST. O TanStack Query mantém em cache sessão, catálogo, perfil e carteiras; as mutations atualizam ou invalidam as consultas relacionadas.
-- O MSW fornece os handlers REST para cadastro/login/logout, perfil, senha, carteiras, catálogo e pedidos. Usuários de demonstração, sessão, perfil, carteiras, carrinho, favoritos e pedidos são isolados por `userId` no `localStorage`.
+- O MSW fornece os handlers REST para sessão, catálogo, favoritos, carrinho, cotações, perfil, senha, carteiras e pedidos. Usuários de demonstração, sessão, perfil, carteiras, carrinho, favoritos, cotações e pedidos são isolados por `userId` no `localStorage`.
 - A senha existe apenas no mock de autenticação e é representada por um derivado PBKDF2. Isso é uma simulação local, não autenticação pronta para produção.
 - `POST /api/orders` recebe o pedido da tela de pagamento. A chave estável do pedido evita duplicação durante retentativas; cenários `payment-error` e `payment-timeout` retornam recusa ou timeout simulados. No timeout, o mock persiste o pedido pendente e a repetição do mesmo ID confirma esse pedido.
 
@@ -37,14 +37,14 @@ O adaptador usado é uma ponte de protocolo para os mocks, não um servidor Sock
 
 ## Carrinho e checkout
 
-O carrinho e o cupom são locais por usuário e persistem entre refreshs e login/logout. A finalização exige perfil preenchido e ao menos uma carteira salva. O endpoint mock de pedidos confirma, recusa ou deixa o pedido pendente de acordo com o cenário, sem transferência de ativo ou valor real. O recibo lê o pedido salvo do usuário autenticado.
+Favoritos, carrinho e cupom usam os endpoints REST mockados e persistem por usuário entre refreshs e login/logout. A alteração de favorito é otimista na interface e volta ao valor anterior quando a API falha. O carrinho preserva os itens do visitante ao autenticar. A finalização exige perfil preenchido e ao menos uma carteira salva. O endpoint mock de pedidos confirma, recusa ou deixa o pedido pendente de acordo com o cenário, sem transferência de ativo ou valor real. O recibo lê o pedido salvo do usuário autenticado.
 
 ## Testes
 
-Playwright executa 24 cenários em Chromium desktop e mobile (48 execuções). A suíte cobre filtros e histórico do catálogo, acesso a detalhes, conta e sessão, perfil/avatar/senha/carteiras, favoritos, carrinho/cupom, bloqueios e retentativas do checkout, pedido confirmado, eventos Socket.IO, estados de carregamento/erro e regressão visual. As oito baselines de início, detalhe, carrinho e pagamento estão em `tests/e2e/visual.spec.ts-snapshots/`.
+Playwright executa 30 cenários em três projetos Chromium: desktop (1440 px), tablet (768 px) e mobile (390 px), totalizando 90 execuções. A suíte cobre filtros e histórico do catálogo, acesso a detalhes, conta e sessão, perfil/avatar/senha/carteiras, favoritos com rollback, carrinho/cupom, contratos REST, bloqueios e retentativas do checkout, pedido confirmado, eventos Socket.IO, estados de carregamento/erro e regressão visual. As 12 baselines de início, detalhe, carrinho e pagamento (quatro telas em cada viewport) estão em `tests/e2e/visual.spec.ts-snapshots/`.
 
 Os testes iniciam o Vite em uma porta própria e limpam o estado do navegador a cada caso. O relatório HTML e traces de falha são gravados em `playwright-report/` e `test-results/`.
 
 ## Limitações conhecidas
 
-Os provedores sociais, newsletter, redes sociais, suporte e links editoriais são elementos de demonstração. Favoritos ficam no navegador e não têm endpoint REST. O mock de timeout valida a retentativa idempotente, mas não substitui reconciliação com uma blockchain ou provedor de carteira real.
+Os provedores sociais, newsletter, redes sociais, suporte e links editoriais são elementos de demonstração. A galeria do detalhe reutiliza a imagem principal nas miniaturas. O checkout permite selecionar carteira, rede e método de pagamento e simula recusa/timeout, mas não simula conexão ou desconexão de um provedor de carteira. Os testes cobrem eventos Socket.IO e cotação REST desatualizada separadamente; ainda não exercitam a alteração de preço durante um checkout ativo nem a reconexão de um pedido pendente. O mock de timeout valida a retentativa idempotente, mas não substitui reconciliação com uma blockchain ou provedor real.

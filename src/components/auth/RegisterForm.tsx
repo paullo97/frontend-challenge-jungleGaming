@@ -111,14 +111,16 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
             minLength={8}
             className="h-9 border-[var(--border)] bg-[#1b120f] pr-10 text-xs placeholder:text-[var(--text-subtle)]"
           />
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-sm"
             onClick={() => setShowPassword((shown) => !shown)}
-            className="absolute inset-y-0 right-2 grid place-items-center text-[var(--text-subtle)]"
+            className="absolute inset-y-0 right-1 grid h-full place-items-center p-0 text-[var(--text-subtle)]"
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
           >
             {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-          </button>
+          </Button>
         </span>
       </label>
       <label

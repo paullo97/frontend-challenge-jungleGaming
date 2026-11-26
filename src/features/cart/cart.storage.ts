@@ -1,27 +1,13 @@
-export interface CartLine {
-  nftId: string
-  quantity: number
-}
+import type { CartLine, MockOrder } from './cart.types'
 
-export interface MockOrder {
-  id: string
-  transactionId: string
-  createdAt: string
-  items: { nftId: string; name: string; image: string; quantity: number; unitPrice: string; subtotal: string }[]
-  subtotal: string
-  discount: string
-  networkFee: string
-  total: string
-  walletName: string
-  network: string
-  paymentMethod: string
-  status?: 'pending' | 'confirmed' | 'rejected'
-  version?: number
-}
+export type { CartLine, MockOrder } from './cart.types'
 
 export const cartStorageKey = (userId: string) => `kurio.cart.${userId}`
+export const guestCartStorageKey = 'kurio.cart.guest'
 export const couponStorageKey = (userId: string) => `kurio.cart-coupon.${userId}`
 export const ordersStorageKey = (userId: string) => `kurio.orders.${userId}`
+export const pendingOrderStorageKey = (userId: string) => `kurio.pending-order.${userId}`
+export const orderIdempotencyKey = (userId: string) => `kurio.order-idempotency.${userId}`
 
 export function readCart(userId: string): CartLine[] {
   try {

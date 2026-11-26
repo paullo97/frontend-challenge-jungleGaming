@@ -10,6 +10,7 @@ export async function openClean(page: Page, path = '/', scenario?: string) {
   })
   if (scenario) await page.addInitScript((value) => sessionStorage.setItem('kurio.test-scenario', value), scenario)
   await page.goto(path)
+  await page.waitForFunction(() => document.documentElement.dataset.apiReady === 'true')
 }
 
 export async function register(page: Page, email = 'colecionador@example.test', name = 'Colecionador Teste', password = 'KurioTeste123!') {

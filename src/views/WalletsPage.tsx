@@ -3,6 +3,7 @@ import axios from 'axios'
 import { Check, Pencil, Plus, Star, Trash2, Wallet } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
+import { Card } from '../components/ui/card'
 import { ProfileSidebar } from '../components/profile/ProfileSidebar'
 import { useAuthSession } from '../features/auth/auth.queries'
 import { useCreateWallet, useDeleteWallet, useUpdateWallet, useWallets } from '../features/profile/profile.queries'
@@ -74,7 +75,7 @@ function WalletEditor({ wallet, initialKind, initialEmail, onCancel, onSave }: W
         <select defaultValue={wallet?.kind ?? initialKind} disabled={Boolean(wallet)} className={`${selectClass} disabled:opacity-60`}>
           <option value="principal">Carteira principal</option><option value="secundaria">Carteira secundária</option>
         </select>
-        <input type="hidden" name="kind" value={wallet?.kind ?? initialKind} />
+        <Input type="hidden" name="kind" value={wallet?.kind ?? initialKind} />
       </label>
       <label className="space-y-1.5 text-[10px] text-[var(--text-muted)]">Código de indicação *
         <Input name="referralCode" defaultValue={wallet?.referralCode} required className={fieldClass} />
@@ -152,7 +153,7 @@ export function WalletsPage() {
           {walletsQuery.isPending ? (
             <div className="h-48 animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" aria-label="Carregando carteiras" />
           ) : walletsQuery.isError ? (
-            <div role="alert" className="text-xs text-[#ff9b8f]">Não foi possível carregar as carteiras. <button className="underline" onClick={() => void walletsQuery.refetch()}>Tentar novamente</button></div>
+            <div role="alert" className="text-xs text-[#ff9b8f]">Não foi possível carregar as carteiras. <Button type="button" variant="link" size="xs" className="h-auto min-h-0 rounded-none bg-transparent px-0 py-0 underline" onClick={() => void walletsQuery.refetch()}>Tentar novamente</Button></div>
           ) : (
             <div className="space-y-8">
               <section className="space-y-4">
@@ -166,7 +167,7 @@ export function WalletsPage() {
                 </div>
                 {actionMessage && <p role="status" className="text-[10px] text-[var(--success)]">{actionMessage}</p>}
                 {secondaryWallets.map((wallet) => (
-                  <article key={wallet.id} className="rounded-sm border border-[var(--border-soft)] bg-[var(--surface)] p-4">
+                  <Card key={wallet.id} role="article" className="gap-0 rounded-sm border-[var(--border-soft)] bg-[var(--surface)] p-4 shadow-none">
                     {editingWalletId === wallet.id ? (
                       <WalletEditor wallet={wallet} initialKind="secundaria" initialEmail={session?.user.email ?? ''} onCancel={() => setEditingWalletId(null)} onSave={(payload) => saveWallet(payload, wallet)} />
                     ) : (
@@ -179,7 +180,7 @@ export function WalletsPage() {
                         </div>
                       </div>
                     )}
-                  </article>
+                  </Card>
                 ))}
                 {addingSecondary && <WalletEditor key="new-secondary" initialKind="secundaria" initialEmail={session?.user.email ?? ''} onCancel={() => setAddingSecondary(false)} onSave={(payload) => saveWallet(payload)} />}
                 {primaryWallet && <p className="flex items-center gap-1.5 text-[9px] text-[var(--text-subtle)]"><Check size={13} className="text-[var(--success)]" />Carteira principal: {primaryWallet.name}</p>}

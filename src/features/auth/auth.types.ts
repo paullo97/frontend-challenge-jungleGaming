@@ -14,6 +14,7 @@ export interface RegisterPayload {
   name: string
   email: string
   password: string
+  guestCart?: { nftId: string; quantity: number }[]
 }
 
 export function isAuthSession(value: unknown): value is AuthSession {
@@ -41,4 +42,5 @@ export interface ApiErrorBody {
 export interface LoginPayload { 
   email: string
   password: string
+  guestCart?: { nftId: string; quantity: number }[]
 }

@@ -8,7 +8,7 @@ export function HeroSection() {
     <section className="relative grid min-h-[470px] grid-cols-1 items-center gap-8 py-8 md:grid-cols-[minmax(0,1fr)_38%] md:gap-[7%] lg:grid-cols-[minmax(0,1fr)_410px] max-sm:min-h-0 max-sm:grid-cols-[minmax(0,1fr)_82px] max-sm:gap-2 max-sm:rounded-xl max-sm:bg-[#21150f] max-sm:p-3 max-sm:pt-14" id="inicio">
       <div className="absolute inset-x-0 top-0 flex h-10 items-center gap-2 sm:hidden">
         <Link to="/" hash="explorar" className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md bg-[#382312] px-2 text-[9px] text-[var(--text-muted)]"><Search size={12} />Explorar coleções</Link>
-        <button type="button" aria-label="Abrir filtros" onClick={() => document.getElementById('explorar')?.scrollIntoView({ behavior: 'smooth' })} className="grid size-8 place-items-center rounded-md bg-[var(--accent)] text-[#21150d]"><Menu size={15} /></button>
+        <Button type="button" variant="default" size="icon-sm" aria-label="Abrir filtros" onClick={() => document.getElementById('explorar')?.scrollIntoView({ behavior: 'smooth' })} className="grid place-items-center rounded-md bg-[var(--accent)] p-0 text-[#21150d]"><Menu size={15} /></Button>
       </div>
       <link rel="preload" as="image" href={macaco1} fetchPriority="high" />
       <div className="relative">

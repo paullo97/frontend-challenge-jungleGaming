@@ -12,19 +12,27 @@ async function setupReadyBuyer(page: Parameters<typeof register>[0]) {
 test('carrinho edita quantidades, remove itens, aplica cupom e persiste após refresh', async ({ page }) => {
   await setupReadyBuyer(page)
   await page.goto('/nft/kurio-002')
-  await page.getByRole('button', { name: 'Aumentar quantidade' }).click()
+  await page.getByRole('button', { name: 'Aumentar quantidade' }).first().click()
   await page.getByRole('button', { name: 'Adicionar ao carrinho' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'adicionado ao carrinho' })).toBeVisible()
-  await page.getByRole('banner').getByRole('button', { name: /^Carrinho/ }).click()
-  await page.getByRole('link', { name: 'Ver carrinho completo' }).click()
+  if ((page.viewportSize()?.width ?? 0) < 640) {
+    await page.getByRole('button', { name: 'Abrir carrinho' }).click()
+  } else {
+    await page.getByRole('banner').getByRole('button', { name: /^Carrinho/ }).click()
+    await page.getByRole('link', { name: 'Ver carrinho completo' }).click()
+  }
+  await expect(page).toHaveURL(/\/cart$/)
 
   const row = page.getByRole('listitem').filter({ hasText: 'Sage Hood #043' })
   await expect(row).toBeVisible()
   await expect(row.getByText('2', { exact: true })).toBeVisible()
+  await expect(page.getByRole('complementary', { name: 'Resumo do carrinho' }).getByText('1,680 ETH')).toBeVisible()
   await page.getByRole('textbox', { name: 'Código promocional' }).fill('KURIO10')
   await page.getByRole('button', { name: 'Aplicar', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '10% de desconto' })).toBeVisible()
-  await expect(page.getByText('− 0,17 ETH')).toBeVisible()
+  const cartSummary = page.getByRole('complementary', { name: 'Resumo do carrinho' })
+  await expect(cartSummary.getByText('− 0,168 ETH')).toBeVisible()
+  await expect(cartSummary.getByText('1,528 ETH')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('listitem').filter({ hasText: 'Sage Hood #043' })).toBeVisible()
   await expect(page.getByRole('textbox', { name: 'Código promocional' })).toHaveValue('KURIO10')
@@ -52,6 +60,7 @@ test('conclui a compra e mostra o recibo sem TopBar ou rodapé', async ({ page }
   await page.getByRole('button', { name: 'Conectar e finalizar' }).click()
   await expect(page).toHaveURL(/\/checkout$/)
   await expect(page.getByRole('radio', { name: /Carteira principal/ })).toBeChecked()
+  await expect(page.getByRole('complementary', { name: 'Resumo do pagamento' }).getByText('0,856 ETH')).toBeVisible()
   await page.getByRole('button', { name: 'Confirmar compra' }).click()
 
   await expect(page).toHaveURL(/\/order-confirmation\?orderId=KUR-/)
@@ -109,11 +118,15 @@ test('recupera timeout sem duplicar o mesmo pedido', async ({ page }) => {
   expect(orderCount).toBe(1)
 })
 
-test('link completo do carrinho aparece no resumo do TopBar', async ({ page }) => {
+test('navega ao carrinho pelo resumo do TopBar ou pela ação mobile', async ({ page }) => {
   await register(page)
   await addNFTToCart(page)
-  await page.getByRole('banner').getByRole('button', { name: /^Carrinho/ }).click()
-  await expect(page.getByRole('link', { name: 'Ver carrinho completo' })).toBeVisible()
-  await page.getByRole('link', { name: 'Ver carrinho completo' }).click()
+  if ((page.viewportSize()?.width ?? 0) < 640) {
+    await page.getByRole('button', { name: 'Abrir carrinho' }).click()
+  } else {
+    await page.getByRole('banner').getByRole('button', { name: /^Carrinho/ }).click()
+    await expect(page.getByRole('link', { name: 'Ver carrinho completo' })).toBeVisible()
+    await page.getByRole('link', { name: 'Ver carrinho completo' }).click()
+  }
   await expect(page).toHaveURL(/\/cart$/)
 })

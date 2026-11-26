@@ -3,6 +3,7 @@ import { Facebook, Instagram, Linkedin, Youtube } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { Input } from '../ui/input'
 import { Button } from '../ui/button'
+import { Card } from '../ui/card'
 
 interface FooterLink { label: string; to?: '/profile' | '/profile/wallets'; category?: string }
 const linkGroups: { title: string; links: FooterLink[] }[] = [
@@ -21,7 +22,7 @@ export function Footer() {
 
   return (
     <footer className="mx-auto w-full max-w-[1440px] px-[4%] pb-5 pt-8 max-sm:px-[18px]">
-      <div className="overflow-hidden rounded-sm bg-[#21150f]">
+      <Card className="gap-0 overflow-hidden rounded-sm border-0 bg-[#21150f] p-0 py-0 shadow-none">
         <section className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:p-6" aria-label="Benefícios Kurio">
           {[
             { icon: 'W', title: 'Segurança da carteira', body: 'Proteja sua carteira e colecione arte digital verificada com confiança.' },
@@ -35,7 +36,7 @@ export function Footer() {
           {linkGroups.map((group) => <section key={group.title}><h2 className="mb-3 font-display text-[11px] font-bold">{group.title}</h2><ul className="space-y-2">{group.links.map((link) => <li key={link.label}>{link.to ? <Link to={link.to} className="text-[9px] text-[var(--text-muted)] hover:text-[var(--accent)]">{link.label}</Link> : link.category ? <Link to="/" search={{ category: link.category }} hash="explorar" className="text-[9px] text-[var(--text-muted)] hover:text-[var(--accent)]">{link.label}</Link> : <span aria-disabled="true" title="Disponível em uma próxima etapa" className="text-[9px] text-[var(--text-muted)]">{link.label}</span>}</li>)}</ul></section>)}
           <section><h2 className="mb-3 font-display text-[11px] font-bold">Redes sociais</h2><div className="flex gap-1.5">{[{ label: 'Facebook', Icon: Facebook }, { label: 'Instagram', Icon: Instagram }, { label: 'LinkedIn', Icon: Linkedin }, { label: 'YouTube', Icon: Youtube }].map(({ label, Icon }) => <span key={label} role="img" title={`${label} — em breve`} className="grid size-7 place-items-center rounded-sm border border-[var(--accent)] text-[var(--accent)]" aria-label={`${label}, indisponível`}><Icon size={13} /></span>)}</div><h3 className="mb-2 mt-5 font-display text-[10px] font-bold">Carteiras compatíveis</h3><div className="flex flex-wrap gap-1"><span className="rounded-sm bg-[#382312] px-1.5 py-1 text-[7px] text-[var(--accent)]">METAMASK</span><span className="rounded-sm bg-[#382312] px-1.5 py-1 text-[7px] text-[var(--accent)]">WALLETCONNECT</span><span className="rounded-sm bg-[#382312] px-1.5 py-1 text-[7px] text-[var(--accent)]">COINBASE</span></div></section>
         </div>
-      </div>
+      </Card>
       <p className="mb-0 mt-4 text-center font-mono text-[9px] text-[var(--text-muted)]">© 2026 Kurio. Propriedade digital para todos.</p>
     </footer>
   )

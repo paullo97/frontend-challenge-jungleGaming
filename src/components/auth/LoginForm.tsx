@@ -48,9 +48,9 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
         Senha
         <span className="relative block">
           <Input id="login-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Sua senha" required className="h-9 border-[var(--border)] bg-[#1b120f] pr-10 text-xs placeholder:text-[var(--text-subtle)]" />
-          <button type="button" onClick={() => setShowPassword((shown) => !shown)} className="absolute inset-y-0 right-2 grid place-items-center text-[var(--text-subtle)]" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>
+          <Button type="button" variant="ghost" size="icon-sm" onClick={() => setShowPassword((shown) => !shown)} className="absolute inset-y-0 right-1 grid h-full place-items-center p-0 text-[var(--text-subtle)]" aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}>
             {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-          </button>
+          </Button>
         </span>
       </label>
       <div className="flex justify-end"><a className="text-[9px] text-[var(--accent)] hover:underline" href="#recuperar-senha">Esqueceu a senha?</a></div>

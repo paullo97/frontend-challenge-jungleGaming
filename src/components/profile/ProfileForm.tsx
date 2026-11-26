@@ -130,7 +130,7 @@ export function ProfileForm({ profile }: { profile: CollectorProfile }) {
             <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--surface-raised)] text-[var(--accent)]">
               {avatarUrl ? <img src={avatarUrl} alt="Prévia do avatar" className="size-full object-cover" /> : <UserRound size={17} />}
             </span>
-            <input ref={fileInput} type="file" accept="image/*" className="sr-only" aria-label="Escolher imagem de avatar" onChange={(event) => handleAvatarFile(event.currentTarget.files?.[0])} />
+            <Input ref={fileInput} type="file" accept="image/*" className="sr-only" aria-label="Escolher imagem de avatar" onChange={(event) => handleAvatarFile(event.currentTarget.files?.[0])} />
             <Button type="button" variant="secondary" size="sm" className="h-8 rounded-sm bg-[var(--accent)] px-3 text-[10px] font-bold text-[#21150d] hover:bg-[var(--accent-hover)]" onClick={() => fileInput.current?.click()}>
               Alterar
             </Button>
@@ -157,9 +157,9 @@ export function ProfileForm({ profile }: { profile: CollectorProfile }) {
             <Field key={field.name} label={field.label} required>
               <span className="relative block">
                 <Input name={field.name} type={showPasswords ? 'text' : 'password'} autoComplete={field.autoComplete} required minLength={field.name === 'currentPassword' ? undefined : 8} className={`${inputClass} pr-10`} />
-                <button type="button" onClick={() => setShowPasswords((shown) => !shown)} className="absolute inset-y-0 right-2 grid place-items-center text-[var(--text-subtle)]" aria-label={showPasswords ? 'Ocultar senhas' : 'Mostrar senhas'}>
+                <Button type="button" variant="ghost" size="icon-sm" onClick={() => setShowPasswords((shown) => !shown)} className="absolute inset-y-0 right-1 grid h-full place-items-center p-0 text-[var(--text-subtle)]" aria-label={showPasswords ? 'Ocultar senhas' : 'Mostrar senhas'}>
                   {showPasswords ? <EyeOff size={14} /> : <Eye size={14} />}
-                </button>
+                </Button>
               </span>
             </Field>
           ))}

@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { ChevronDown, LogOut, Search, ShoppingCart, SquareArrowRightIcon, UserRound } from 'lucide-react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Button } from '../ui/button'
+import { Card } from '../ui/card'
 import { useAuthSession, useLogoutAccount } from '../../features/auth/auth.queries'
+import { addETH, formatETH, multiplyETH } from '../../features/cart/eth'
 import { nfts } from '../../features/catalog/catalog.data'
 import {
   DropdownMenu,
@@ -43,6 +45,11 @@ export function TopBar() {
     window.dispatchEvent(new Event('kurio:cart-updated'))
   }
 
+  const estimatedSubtotal = formatETH(addETH(cart.flatMap((line) => {
+    const nft = nfts.find((item) => item.id === line.nftId)
+    return nft ? [multiplyETH(nft.price, line.quantity)] : []
+  })))
+
   return (
     <header className="mx-auto grid h-16 w-full max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center border-b border-[var(--border-soft)] px-[4%] max-sm:px-[18px]">
       <Link className="font-sans text-[13px] font-bold tracking-[1.5px]" to="/" hash="inicio" aria-label="Kurio, início">KURIO</Link>
@@ -59,7 +66,7 @@ export function TopBar() {
             <ShoppingCart />
             {cart.length > 0 && <i className="absolute -right-0.5 -top-0.5 grid size-3.5 place-items-center rounded-full bg-[var(--accent)] text-[9px] not-italic text-[#21150d]">{cart.reduce((sum, line) => sum + line.quantity, 0)}</i>}
           </Button>
-          {cartOpen && <div className="absolute right-0 top-11 z-50 w-72 rounded-sm border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl"><div className="mb-2 flex items-center justify-between"><strong className="font-display text-xs">Meu carrinho</strong><button type="button" onClick={() => setCartOpen(false)} className="text-[10px] text-[var(--text-muted)]">Fechar</button></div>{cart.length ? <ul className="max-h-64 space-y-2 overflow-auto">{cart.map((line) => { const nft = nfts.find((item) => item.id === line.nftId); return nft ? <li key={line.nftId} className="flex items-center gap-2 border-t border-[var(--border-soft)] pt-2"><img src={nft.image} alt="" className="size-10 rounded-sm object-cover" /><div className="min-w-0 flex-1"><Link to="/nft/$nftId" params={{ nftId: nft.id }} onClick={() => setCartOpen(false)} className="block truncate text-[10px] hover:text-[var(--accent)]">{nft.name}</Link><p className="m-0 text-[9px] text-[var(--text-muted)]">{line.quantity} × {nft.price.replace('.', ',')} ETH</p></div><button type="button" onClick={() => removeFromCart(line.nftId)} aria-label={`Remover ${nft.name}`} className="text-[9px] text-[#ff9b8f]">Remover</button></li> : null })}</ul> : <p className="py-5 text-center text-[10px] text-[var(--text-muted)]">Seu carrinho está vazio.</p>}{cart.length > 0 && <><p className="mb-0 mt-3 border-t border-[var(--border-soft)] pt-2 text-right text-[10px] text-[var(--text-muted)]">Subtotal estimado <b className="text-[var(--accent)]">{cart.reduce((sum, line) => sum + Number(nfts.find((item) => item.id === line.nftId)?.price ?? 0) * line.quantity, 0).toFixed(2).replace('.', ',')} ETH</b></p><Button asChild className="mt-3 h-8 w-full bg-[var(--accent)] text-[9px] font-bold text-[#21150d]"><Link to="/cart" onClick={() => setCartOpen(false)}>Ver carrinho completo</Link></Button></>}</div>}
+          {cartOpen && <Card role="region" aria-label="Resumo rápido do carrinho" className="absolute right-0 top-11 z-50 w-72 gap-0 rounded-sm border-[var(--border)] bg-[var(--surface)] p-3 py-3 shadow-xl"><div className="mb-2 flex items-center justify-between"><strong className="font-display text-xs">Meu carrinho</strong><Button type="button" variant="ghost" size="xs" onClick={() => setCartOpen(false)} className="h-6 px-1 text-[10px] text-[var(--text-muted)]">Fechar</Button></div>{cart.length ? <ul className="max-h-64 space-y-2 overflow-auto">{cart.map((line) => { const nft = nfts.find((item) => item.id === line.nftId); return nft ? <li key={line.nftId} className="flex items-center gap-2 border-t border-[var(--border-soft)] pt-2"><img src={nft.image} alt="" className="size-10 rounded-sm object-cover" /><div className="min-w-0 flex-1"><Link to="/nft/$nftId" params={{ nftId: nft.id }} onClick={() => setCartOpen(false)} className="block truncate text-[10px] hover:text-[var(--accent)]">{nft.name}</Link><p className="m-0 text-[9px] text-[var(--text-muted)]">{line.quantity} × {formatETH(nft.price)} ETH</p></div><Button type="button" variant="ghost" size="xs" onClick={() => removeFromCart(line.nftId)} aria-label={`Remover ${nft.name}`} className="h-6 px-1 text-[9px] text-[#ff9b8f]">Remover</Button></li> : null })}</ul> : <p className="py-5 text-center text-[10px] text-[var(--text-muted)]">Seu carrinho está vazio.</p>}{cart.length > 0 && <><p className="mb-0 mt-3 border-t border-[var(--border-soft)] pt-2 text-right text-[10px] text-[var(--text-muted)]">Subtotal estimado <b className="text-[var(--accent)]">{estimatedSubtotal} ETH</b></p><Button asChild className="mt-3 h-8 w-full bg-[var(--accent)] text-[9px] font-bold text-[#21150d]"><Link to="/cart" onClick={() => setCartOpen(false)}>Ver carrinho completo</Link></Button></>}</Card>}
         </div>
         {session && userName ? (
           <DropdownMenu>
