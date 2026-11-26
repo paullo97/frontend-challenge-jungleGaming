@@ -9,7 +9,7 @@ export function RootLayout() {
     <>
       <RealtimeBridge />
       {location.pathname === '/order-confirmation' ? <Outlet /> : <>
-        <TopBar />
+        <div className={location.pathname.startsWith('/profile') ? 'block sm:block' : 'hidden sm:block'}><TopBar /></div>
         <Outlet />
         <Footer />
       </>}

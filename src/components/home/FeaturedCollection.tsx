@@ -14,19 +14,19 @@ export function FeaturedCollection({ filters, onChange }: FeaturedCollectionProp
   const catalog = useCatalog(filters)
   return (
     <section className="grid grid-cols-1 gap-7 border-t border-[var(--border-soft)] py-8 md:grid-cols-[190px_minmax(0,1fr)] md:gap-9 lg:grid-cols-[210px_minmax(0,1fr)]" id="explorar">
-      <FiltersSidebar filters={filters} onChange={onChange} />
+      <div className="max-md:hidden"><FiltersSidebar filters={filters} onChange={onChange} /></div>
       <div className="min-w-0">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><div className="font-mono text-[9px] font-bold tracking-[1.4px] text-[var(--accent)]">CURADORIA KURIO</div><h2 className="mb-1 mt-2 font-display text-xl font-bold tracking-tight">Obras em destaque</h2><p className="m-0 text-[10px] text-[var(--text-muted)]">Peças selecionadas para inspirar sua próxima coleção.</p></div>
+        <div className="flex flex-wrap items-end justify-between gap-3 max-sm:items-center">
+          <div className="max-sm:hidden"><div className="font-mono text-[9px] font-bold tracking-[1.4px] text-[var(--accent)]">CURADORIA KURIO</div><h2 className="mb-1 mt-2 font-display text-xl font-bold tracking-tight">Obras em destaque</h2><p className="m-0 text-[10px] text-[var(--text-muted)]">Peças selecionadas para inspirar sua próxima coleção.</p></div>
           <label className="flex h-8 items-center gap-2 rounded border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[9px] text-[var(--text-muted)]"><ArrowDownUp size={14} /><span className="sr-only">Ordenar por</span><select aria-label="Ordenar obras" value={filters.sort ?? 'recent'} onChange={(event) => onChange({ sort: event.currentTarget.value as CatalogParams['sort'] })} className="bg-transparent outline-none"><option value="recent">Mais recentes</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select><ChevronDown size={13} /></label>
         </div>
-        <div className="my-4 flex gap-2 overflow-x-auto">
-          {['Todas', 'Arte digital', 'Fotografia', 'Música', 'Arte 3D'].map((category) => <Button type="button" key={category} aria-pressed={(filters.category ?? 'Todas') === category} onClick={() => onChange({ category })} variant="outline" size="sm" className={`h-8 shrink-0 rounded text-[9px] ${(filters.category ?? 'Todas') === category ? 'border-[var(--accent)] bg-[var(--accent)] text-[#26190f] hover:bg-[var(--accent-hover)]' : 'border-[var(--border-soft)] bg-[var(--surface)] text-[var(--text-muted)]'}`}>{category}</Button>)}
+        <div className="my-4 flex gap-2 overflow-x-auto max-sm:mt-0 max-sm:gap-1.5">
+          {['Todas', 'Arte digital', 'Fotografia', 'Música', 'Arte 3D'].map((category) => <Button type="button" key={category} aria-pressed={(filters.category ?? 'Todas') === category} onClick={() => onChange({ category })} variant="outline" size="sm" className={`h-8 shrink-0 rounded text-[9px] max-sm:h-6 max-sm:px-2 max-sm:text-[7px] ${(filters.category ?? 'Todas') === category ? 'border-[var(--accent)] bg-[var(--accent)] text-[#26190f] hover:bg-[var(--accent-hover)]' : 'border-[var(--border-soft)] bg-[var(--surface)] text-[var(--text-muted)]'}`}>{category}</Button>)}
         </div>
         {catalog.isPending ? <div aria-label="Carregando obras" className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">{Array.from({ length: 9 }, (_, i) => <div key={i} className="aspect-[.84] animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" />)}</div> : catalog.isError ? (
           <div role="alert" className="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-6 text-xs text-[#ff9b8f]">Não foi possível carregar as obras. <button type="button" className="underline" onClick={() => void catalog.refetch()}>Tentar novamente</button></div>
         ) : catalog.data?.items.length ? (
-          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">{catalog.data.items.map((item, index) => <NFTCard item={item} index={index} key={item.id} />)}</div>
+          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 max-sm:gap-2">{catalog.data.items.map((item, index) => <NFTCard item={item} index={index} key={item.id} />)}</div>
         ) : (
           <div className="grid min-h-48 place-items-center rounded-sm border border-dashed border-[var(--border)] p-8 text-center"><div><h3 className="font-display text-sm font-bold">Nenhuma obra encontrada</h3><p className="mt-2 text-[10px] text-[var(--text-muted)]">Tente alterar a busca ou remover algum filtro.</p></div></div>
         )}
