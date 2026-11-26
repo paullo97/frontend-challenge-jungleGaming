@@ -1,8 +1,12 @@
 import { Search, ShoppingCart, SquareArrowRightIcon } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { Button } from '../ui/button'
+import { useAuthSession } from '../../features/auth/auth.queries'
 
 export function TopBar() {
+  const { data: session } = useAuthSession()
+  const userName = session?.user?.name
+
   return (
     <header className="grid h-16 grid-cols-[1fr_auto_1fr] items-center border-b border-[var(--border-soft)]">
       <a className="font-sans text-[13px] font-bold tracking-[1.5px]" href="#inicio" aria-label="Kurio, início">KURIO</a>
@@ -18,12 +22,13 @@ export function TopBar() {
           <ShoppingCart />
           <i className="absolute -right-0.5 -top-0.5 grid size-3.5 place-items-center rounded-full bg-[var(--accent)] text-[9px] not-italic text-[#21150d]">6</i>
         </Button>
-        <Button asChild className="h-8 rounded bg-[var(--accent)] px-3 text-[10px] font-bold text-[#21150d] hover:bg-[var(--accent-hover)]">
-          <Link to="/" search={{ auth: 'login' }}>
-            <SquareArrowRightIcon />
-            Entrar 
-          </Link>
-        </Button>
+        {userName ? (
+          <span className="max-w-28 truncate rounded bg-[var(--surface)] px-3 py-2 text-[10px] font-semibold text-[var(--text)]" aria-live="polite">{userName}</span>
+        ) : (
+          <Button asChild className="h-8 rounded bg-[var(--accent)] px-3 text-[10px] font-bold text-[#21150d] hover:bg-[var(--accent-hover)]">
+            <Link to="/" search={{ auth: 'login' }}><SquareArrowRightIcon />Entrar</Link>
+          </Button>
+        )}
       </div>
     </header>
   )

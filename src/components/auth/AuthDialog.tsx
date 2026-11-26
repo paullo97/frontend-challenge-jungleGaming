@@ -13,6 +13,8 @@ interface AuthDialogProps {
   mode: AuthMode;
   onModeChange: (mode: AuthMode) => void;
   onOpenChange: (open: boolean) => void;
+  onRegisterSuccess: () => void;
+  onLoginSuccess: () => void;
 }
 
 export function AuthDialog({
@@ -20,6 +22,8 @@ export function AuthDialog({
   mode,
   onModeChange,
   onOpenChange,
+  onRegisterSuccess,
+  onLoginSuccess,
 }: AuthDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -57,7 +61,7 @@ export function AuthDialog({
             Criar conta
           </button>
         </div>
-        {mode === "login" ? <LoginForm /> : <RegisterForm />}
+        {mode === "login" ? <LoginForm onSuccess={onLoginSuccess}/> : <RegisterForm onSuccess={onRegisterSuccess} />}
       </DialogContent>
     </Dialog>
   );

@@ -4,13 +4,14 @@ import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { SocialLoginButtons } from './SocialLoginButtons'
 
-export function LoginForm() {
+export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setMessage('A autenticação será conectada à API simulada na próxima etapa.')
+    onSuccess()
   }
 
   return (
