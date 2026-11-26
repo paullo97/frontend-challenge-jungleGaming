@@ -17,7 +17,7 @@ export function HomePage() {
     <main className="mx-auto max-w-[1440px] px-[6.4%] max-sm:px-[18px]">
       <TopBar />
       <HeroSection />
-      {/* Catálogo entra aqui quando a tela completa for habilitada. */}
+      {/* TODO After: Catálogo entra aqui quando a tela completa for habilitada. */}
       <Footer />
       <AuthDialog
         open={auth !== undefined}

@@ -1,9 +1,13 @@
 import { createRootRouteWithContext, createRoute, Outlet } from '@tanstack/react-router'
 import type { QueryClient } from '@tanstack/react-query'
 import { HomePage } from './views/HomePage'
+import { NotFoundPage } from './views/NotFoundPage'
 import type { AuthMode } from './components/auth/auth.types'
 
-const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({ component: () => <Outlet /> })
+const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  component: () => <Outlet />,
+  notFoundComponent: NotFoundPage,
+})
 export const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
