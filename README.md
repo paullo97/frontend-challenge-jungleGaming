@@ -260,3 +260,11 @@ Documente os contratos REST e eventos, a política de sessão, o estado do carri
 Disponibilize comandos para desenvolvimento com mocks, build, preview, verificação de tipos, lint, testes Playwright e auditoria Lighthouse.
 
 A entrega deve executar a partir de um checkout limpo, sem depender de serviços privados ou do backend de produção.
+
+## Implementação local atual
+
+O modo `mocked` está ativado nos comandos `npm run dev` e `npm run build`. O cadastro é enviado pelo Axios para `POST /api/auth/register`; o MSW valida os dados, rejeita e-mails duplicados com HTTP 409 e cria uma sessão simulada. O TanStack Query mantém essa sessão em cache e o endpoint `GET /api/auth/session` a recupera após refresh.
+
+Para executar localmente, use `npm install` e `npm run dev`. O modal está disponível em `/?auth=login` e `/?auth=register`. Para testar conflito de cadastro, crie uma conta e tente cadastrar o mesmo e-mail novamente. Para resetar o estado de demonstração no console do navegador, execute `localStorage.removeItem('kurio.mock-auth.v1')` e recarregue a página.
+
+O MSW persiste usuário e sessão localmente. A senha não é armazenada em texto puro; o mock guarda um derivado PBKDF2 para a simulação. Isso não substitui autenticação e armazenamento seguros no servidor. Login, logout e provedores sociais ainda não estão conectados à API simulada.
