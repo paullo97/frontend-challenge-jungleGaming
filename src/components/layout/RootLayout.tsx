@@ -1,16 +1,18 @@
 import { Outlet, useLocation } from '@tanstack/react-router'
 import { Footer } from './Footer'
 import { TopBar } from './TopBar'
+import { RealtimeBridge } from '../../features/realtime/RealtimeBridge'
 
 export function RootLayout() {
   const location = useLocation()
-  if (location.pathname === '/order-confirmation') return <Outlet />
-
   return (
     <>
-      <TopBar />
-      <Outlet />
-      <Footer />
+      <RealtimeBridge />
+      {location.pathname === '/order-confirmation' ? <Outlet /> : <>
+        <TopBar />
+        <Outlet />
+        <Footer />
+      </>}
     </>
   )
 }

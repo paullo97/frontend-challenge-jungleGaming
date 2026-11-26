@@ -15,6 +15,8 @@ export interface MockOrder {
   walletName: string
   network: string
   paymentMethod: string
+  status?: 'pending' | 'confirmed' | 'rejected'
+  version?: number
 }
 
 export const cartStorageKey = (userId: string) => `kurio.cart.${userId}`

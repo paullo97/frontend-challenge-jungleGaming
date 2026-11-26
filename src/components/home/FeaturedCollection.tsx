@@ -23,7 +23,7 @@ export function FeaturedCollection({ filters, onChange }: FeaturedCollectionProp
         <div className="my-4 flex gap-2 overflow-x-auto">
           {['Todas', 'Arte digital', 'Fotografia', 'Música', 'Arte 3D'].map((category) => <Button type="button" key={category} aria-pressed={(filters.category ?? 'Todas') === category} onClick={() => onChange({ category })} variant="outline" size="sm" className={`h-8 shrink-0 rounded text-[9px] ${(filters.category ?? 'Todas') === category ? 'border-[var(--accent)] bg-[var(--accent)] text-[#26190f] hover:bg-[var(--accent-hover)]' : 'border-[var(--border-soft)] bg-[var(--surface)] text-[var(--text-muted)]'}`}>{category}</Button>)}
         </div>
-        {catalog.isPending ? <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">{Array.from({ length: 9 }, (_, i) => <div key={i} className="aspect-[.84] animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" />)}</div> : catalog.isError ? (
+        {catalog.isPending ? <div aria-label="Carregando obras" className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">{Array.from({ length: 9 }, (_, i) => <div key={i} className="aspect-[.84] animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" />)}</div> : catalog.isError ? (
           <div role="alert" className="rounded-sm border border-[var(--border)] bg-[var(--surface)] p-6 text-xs text-[#ff9b8f]">Não foi possível carregar as obras. <button type="button" className="underline" onClick={() => void catalog.refetch()}>Tentar novamente</button></div>
         ) : catalog.data?.items.length ? (
           <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">{catalog.data.items.map((item, index) => <NFTCard item={item} index={index} key={item.id} />)}</div>
@@ -34,7 +34,7 @@ export function FeaturedCollection({ filters, onChange }: FeaturedCollectionProp
           { page: Math.max(1, catalog.data.page - 1), label: <ChevronLeft size={13} />, disabled: catalog.data.page <= 1 },
           ...Array.from({ length: catalog.data.totalPages }, (_, i) => ({ page: i + 1, label: String(i + 1), disabled: false })),
           { page: Math.min(catalog.data.totalPages, catalog.data.page + 1), label: <ChevronRight size={13} />, disabled: catalog.data.page >= catalog.data.totalPages },
-        ].map((item, index) => <Button type="button" key={`${item.page}-${index}`} disabled={item.disabled} aria-current={item.page === catalog.data?.page && typeof item.label === 'string' ? 'page' : undefined} onClick={() => onChange({ page: item.page })} variant="outline" size="icon-xs" className={`size-7 rounded-sm border-[var(--border-soft)] text-[9px] ${item.page === catalog.data.page && typeof item.label === 'string' ? 'border-[var(--accent)] bg-[var(--accent)] text-[#21150d]' : 'bg-transparent text-[var(--text-muted)]'}`}>{item.label}</Button>)}</nav></div>}
+        ].map((item, index) => <Button type="button" key={`${item.page}-${index}`} disabled={item.disabled} aria-label={typeof item.label === 'string' ? `Página ${item.page}` : index === 0 ? 'Página anterior' : 'Próxima página'} aria-current={item.page === catalog.data?.page && typeof item.label === 'string' ? 'page' : undefined} onClick={() => onChange({ page: item.page })} variant="outline" size="icon-xs" className={`size-7 rounded-sm border-[var(--border-soft)] text-[9px] ${item.page === catalog.data.page && typeof item.label === 'string' ? 'border-[var(--accent)] bg-[var(--accent)] text-[#21150d]' : 'bg-transparent text-[var(--text-muted)]'}`}>{item.label}</Button>)}</nav></div>}
       </div>
     </section>
   )

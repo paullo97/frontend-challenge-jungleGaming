@@ -157,7 +157,7 @@ export function WalletsPage() {
             <div className="space-y-8">
               <section className="space-y-4">
                 <div className="flex items-center justify-between"><h2 className="font-display text-xs font-bold">Carteira principal</h2>{!primaryWallet && <span className="text-[9px] text-[var(--text-subtle)]">Nenhuma carteira cadastrada</span>}</div>
-                <WalletEditor key={primaryWallet?.id ?? 'new-primary'} wallet={primaryWallet} initialKind="principal" initialEmail={session?.user.email ?? ''} onSave={(payload) => saveWallet(payload, primaryWallet)} />
+                <WalletEditor key="primary-wallet-editor" wallet={primaryWallet} initialKind="principal" initialEmail={session?.user.email ?? ''} onSave={(payload) => saveWallet(payload, primaryWallet)} />
               </section>
               <section className="space-y-4 border-t border-[var(--border-soft)] pt-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">

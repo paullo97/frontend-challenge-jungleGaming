@@ -1,9 +1,9 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
-import macaco1 from '../../img/macaco1.png'
-import macaco2 from '../../img/macaco2.png'
-import macaco3 from '../../img/macaco3.png'
-import macaco4 from '../../img/macaco4.png'
+import macaco1 from '../../img/macaco1.webp'
+import macaco2 from '../../img/macaco2.webp'
+import macaco3 from '../../img/macaco3.webp'
+import macaco4 from '../../img/macaco4.webp'
 import { Button } from '../ui/button'
 
 const articles = [

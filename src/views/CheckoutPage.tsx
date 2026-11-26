@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode, type SubmitEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
 import axios from 'axios'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { AlertTriangle, Check, ChevronRight, CreditCard, Wallet } from 'lucide-react'
@@ -9,6 +9,7 @@ import type { ApiErrorBody } from '../features/auth/auth.types'
 import { nfts } from '../features/catalog/catalog.data'
 import { useWallets, useProfile, useUpdateProfile } from '../features/profile/profile.queries'
 import { couponStorageKey, ordersStorageKey, readCart, readOrders, writeCart, type MockOrder } from '../features/cart/cart.storage'
+import { api } from '../lib/api'
 
 const fee = 0.016
 const inputClass = 'h-8 rounded-sm border-[var(--border)] bg-[#160e0b] text-[9px] text-[var(--text)] placeholder:text-[var(--text-subtle)] focus-visible:ring-[var(--accent)]'
@@ -29,6 +30,7 @@ export function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState('MetaMask')
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const pendingOrderId = useRef<string | null>(null)
 
   useEffect(() => {
     if (!userId) return
@@ -38,7 +40,7 @@ export function CheckoutPage() {
     return () => window.removeEventListener('kurio:cart-updated', sync)
   }, [userId])
 
-  const wallets = walletsQuery.data ?? []
+  const wallets = useMemo(() => walletsQuery.data ?? [], [walletsQuery.data])
   useEffect(() => {
     if (!walletId && wallets.length) setWalletId(wallets.find((wallet) => wallet.isPrimary)?.id ?? wallets[0].id)
   }, [walletId, wallets])
@@ -74,7 +76,7 @@ export function CheckoutPage() {
         avatarUrl: profile.avatarUrl,
       })
       const order: MockOrder = {
-        id: `KUR-${Date.now().toString().slice(-8)}`,
+        id: pendingOrderId.current ?? `KUR-${Date.now().toString().slice(-8)}`,
         transactionId: `0x${crypto.randomUUID().replaceAll('-', '')}`,
         createdAt: new Date().toISOString(),
         items: items.map(({ line, nft }) => ({ nftId: nft.id, name: nft.name, image: nft.image, quantity: line.quantity, unitPrice: nft.price, subtotal: (Number(nft.price) * line.quantity).toFixed(2) })),
@@ -86,10 +88,14 @@ export function CheckoutPage() {
         network: selectedWallet.network,
         paymentMethod,
       }
-      localStorage.setItem(ordersStorageKey(userId), JSON.stringify([order, ...readOrders(userId)]))
+      pendingOrderId.current = order.id
+      const { data: confirmedOrder } = await api.post<MockOrder>('/orders', order)
+      localStorage.setItem(ordersStorageKey(userId), JSON.stringify([confirmedOrder, ...readOrders(userId).filter((saved) => saved.id !== order.id)]))
       writeCart(userId, [])
       localStorage.removeItem(couponStorageKey(userId))
-      void navigate({ to: '/order-confirmation', search: { orderId: order.id } })
+      pendingOrderId.current = null
+      window.dispatchEvent(new CustomEvent('kurio:order-created', { detail: confirmedOrder }))
+      void navigate({ to: '/order-confirmation', search: { orderId: confirmedOrder.id } })
     } catch (submitError) {
       const message = axios.isAxiosError<ApiErrorBody>(submitError) ? submitError.response?.data?.error?.message : undefined
       setError(message ?? 'Não foi possível concluir a compra. Tente novamente.')

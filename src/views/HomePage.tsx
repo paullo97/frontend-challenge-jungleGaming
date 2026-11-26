@@ -38,7 +38,7 @@ export function HomePage() {
   };
 
   const updateCatalogFilters = (changes: Partial<CatalogParams>) => {
-    void navigate({ search: (previous) => ({ ...previous, ...changes, page: changes.page ?? 1 }) });
+    void navigate({ search: (previous) => ({ ...previous, ...changes, page: changes.page && changes.page > 1 ? changes.page : undefined }) });
   };
 
   return (

@@ -270,3 +270,65 @@ Para executar localmente, use `npm install` e `npm run dev`. O modal está dispo
 O MSW persiste usuário, perfil, carteiras e sessão localmente. Login e logout usam `POST /api/auth/login` e `POST /api/auth/logout`; ao sair, a sessão é removida e os usuários fictícios são preservados. Os dados de perfil usam `GET/PUT /api/profile`; a troca de senha usa `PUT /api/profile/password`; as carteiras usam `GET/POST /api/wallets` e `PATCH/DELETE /api/wallets/:walletId`. Como o armazenamento é separado por usuário, perfil e carteiras continuam disponíveis depois de sair e entrar novamente naquela conta. A senha não é armazenada em texto puro; o mock guarda um derivado PBKDF2 para a simulação. Isso não substitui autenticação e armazenamento seguros no servidor. Os provedores sociais ainda não estão conectados à API simulada.
 
 O catálogo usa `GET /api/nfts` com busca, categoria, faixa de preço, disponibilidade, leilão, ordenação e página nos parâmetros da URL; o detalhe usa `GET /api/nfts/:nftId`. Favoritos e carrinho são armazenados localmente por conta para esta simulação. O resumo do TopBar abre o carrinho completo (`/cart`), que oferece ajuste de quantidade, remoção e cupom demonstrativo `KURIO10`. O checkout (`/checkout`) lê os dados do perfil e as carteiras salvas; quando há campos obrigatórios ausentes, orienta completar o perfil ou cadastrar uma carteira antes de confirmar. A confirmação (`/order-confirmation`) registra um pedido e identificador de transação fictícios no navegador e é exibida sem TopBar ou rodapé; nenhum ativo ou valor é transferido na blockchain. As inscrições da newsletter, redes sociais, suporte e conteúdo editorial são apenas apresentados visualmente e não enviam dados nem abrem páginas de serviço.
+
+### Rotas implementadas
+
+| Rota | Acesso | Tela |
+| --- | --- | --- |
+| `/` | Público | Início e mercado, busca/filtros/ordenação/paginação e modal de autenticação. Use `/?auth=login` ou `/?auth=register` para abrir o modal. |
+| `/nft/:nftId` | Público | Detalhes de NFT, avaliações, favorito e inclusão no carrinho. |
+| `/profile` | Requer sessão | Perfil, avatar e alteração de senha. |
+| `/profile/wallets` | Requer sessão | Carteiras do colecionador. |
+| `/cart` | Requer sessão | Itens, quantidade, remoção e cupom. |
+| `/checkout` | Requer sessão | Dados do perfil, carteira e pagamento simulado. |
+| `/order-confirmation?orderId=...` | Público; pedido buscado na sessão atual | Confirmação sem TopBar nem Footer. |
+| Rota desconhecida | Público | Tela 404. |
+
+O TanStack Router protege as telas privadas e mantém os filtros do catálogo na URL. O TanStack Query consulta e mantém sessão, catálogo, perfil e carteiras em cache. Axios faz as chamadas REST para os handlers MSW. A separação dos componentes compartilhados está em `src/components/layout`, as telas em `src/views` e os contratos/estado por domínio em `src/features`.
+
+Os PNG originais continuam em `src/img`; a aplicação usa derivados WebP (~90–130 KB cada) para as imagens do catálogo. DM Sans e Manrope são servidas localmente em `public/fonts` com as licenças OFL incluídas, sem depender de Google Fonts.
+
+O checkout envia o pedido por `POST /api/orders`. O mock oferece os cenários `payment-error` (recusa sem limpar o carrinho) e `payment-timeout` (salva um pedido pendente para que a repetição do mesmo ID o confirme sem duplicá-lo). O checkout mantém o ID estável durante a retentativa.
+
+### Socket.IO
+
+O Socket.IO é obrigatório neste desafio e está mantido. O cliente usa o transporte WebSocket no caminho padrão `/socket.io`. Os mocks usam `@mswjs/socket.io-binding` sobre o handler WebSocket do MSW. O app envia `client:subscribe` e recebe `nft.updated` e `order.updated`; eventos antigos/duplicados são descartados pela versão antes de atualizar o cache e a cópia local do pedido. O cliente só é importado depois do início do worker MSW para permitir a interceptação do WebSocket. O binding implementa o namespace padrão e eventos textuais; o projeto não usa salas, ACKs ou anexos binários.
+
+### Testes Playwright
+
+Instale as dependências e execute:
+
+```bash
+npm install
+npm run test:e2e             # desktop e mobile
+npm run test:e2e:desktop     # somente desktop
+npm run test:e2e:mobile      # somente mobile
+npm run test:e2e:ui          # interface interativa do Playwright
+```
+
+A suíte contém 24 cenários (48 execuções nos dois projetos Chromium): catálogo/histórico/404, conta e expiração, isolamento entre usuários, perfil/avatar/senha/carteiras, favoritos, carrinho/cupom, bloqueio de checkout sem perfil/carteira, compra confirmada, recusa e timeout recuperável, eventos Socket.IO com deduplicação e atualização de pedido, carregamento/erro/retentativa e navegação/foco de diálogo. Quatro telas (início, detalhe, carrinho e pagamento) têm baselines visuais versionadas para desktop e mobile em `tests/e2e/visual.spec.ts-snapshots/`. Use `npx playwright test --update-snapshots` após uma alteração visual revisada. Relatórios HTML e traces de falhas são gerados localmente em `playwright-report/` e `test-results/`.
+
+Os cenários de demonstração usados pela suíte são selecionados em `sessionStorage` pela chave `kurio.test-scenario`: `catalog-slow`, `catalog-http-error`, `nft-update`, `nft-update-duplicates`, `order-confirmed`, `order-rejected`, `payment-error` e `payment-timeout`. Para simular um cenário manualmente, defina essa chave no console do navegador e recarregue a página; remova-a para voltar ao cenário padrão.
+
+### Lighthouse
+
+O Lighthouse é uma auditoria automatizada executada em Chrome. Ele avalia desempenho, acessibilidade, boas práticas e SEO e gera evidências para localizar regressões; não substitui testes funcionais. O README recebido exige auditorias de início e detalhe em desktop e mobile, três medições por cenário e comparação com as metas acima. Por isso, Lighthouse permanece como ferramenta obrigatória.
+
+```bash
+npm run audit:lighthouse
+```
+
+O comando gera o build otimizado, inicia o preview e executa as 12 medições. Os HTML/JSON por execução e `lighthouse-reports/summary.json` registram scores, LCP, CLS, TBT, mediana, versão do Lighthouse e agente do Chrome. O ambiente precisa ter Google Chrome instalado. Consulte `scripts/lighthouse-audit.mjs` para os parâmetros reproduzíveis.
+
+Última auditoria local (12 medições com Lighthouse 13.6.0; agente e ambiente estão em `summary.json`):
+
+| Página / perfil | Performance | Accessibility | Best Practices | SEO | LCP mediano | CLS mediano | TBT mediano |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Início / mobile | 88 | 98 | 96 | 100 | 3.528 ms | 0,000 | 172 ms |
+| Início / desktop | 100 | 98 | 96 | 100 | 790 ms | 0,000 | 0 ms |
+| Detalhe / mobile | 91 | 100 | 96 | 100 | 3.449 ms | 0,034 | 105 ms |
+| Detalhe / desktop | 100 | 100 | 96 | 100 | 766 ms | 0,016 | 0 ms |
+
+A única meta ainda abaixo do critério é Performance no início mobile (88 vs. 90). O gargalo medido é o LCP de 3,53 s junto ao processamento inicial de JavaScript. O bundle principal tem cerca de 202 KB gzip e o chunk do MSW, necessário para o cenário auditado, tem cerca de 105 KB gzip. As imagens já são WebP com preload; o próximo ganho viria de reduzir/dividir o JavaScript inicial sem retirar o MSW do cenário.
+
+Para a descrição das rotas, contratos REST e Socket.IO, estado, estratégia de cache e limitações, consulte [`ARCHITECTURE.md`](./ARCHITECTURE.md).

@@ -5,3 +5,11 @@ export const api = axios.create({
   timeout: 10_000,
   headers: { 'Content-Type': 'application/json' },
 })
+
+if (import.meta.env.DEV) {
+  api.interceptors.request.use((config) => {
+    const scenario = sessionStorage.getItem('kurio.test-scenario')
+    if (scenario) config.headers.set('x-kurio-test-scenario', scenario)
+    return config
+  })
+}

@@ -34,7 +34,7 @@ export function NFTDetailsPage() {
       const saved = JSON.parse(localStorage.getItem(`kurio.favorites.${session.user.id}`) ?? '[]') as string[]
       setFavorite(saved.includes(item.id))
     } catch { setFavorite(false) }
-  }, [item?.id, session?.user.id])
+  }, [item, session])
 
   function toggleFavorite() {
     if (!item) return
@@ -60,7 +60,7 @@ export function NFTDetailsPage() {
     setNotice(`${item.name} foi adicionado ao carrinho.`)
   }
 
-  if (query.isPending) return <main className="mx-auto min-h-[70vh] max-w-[1440px] px-[6.4%] py-10 max-sm:px-[18px]"><div className="h-[480px] animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" /></main>
+  if (query.isPending) return <main className="mx-auto min-h-[2490px] max-w-[1440px] px-[6.4%] py-7 max-sm:px-[18px] lg:min-h-[1450px]"><div className="mb-5 h-4 w-48 animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" /><div className="grid gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(330px,.9fr)]"><div className="aspect-square animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" /><div className="h-[420px] animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" /></div><div className="mt-12 h-64 animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" /><div className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-5">{Array.from({ length: 5 }, (_, index) => <div key={index} className="aspect-square animate-pulse rounded-sm bg-[var(--surface)] motion-reduce:animate-none" />)}</div></main>
   if (query.isError || !item) return <main className="mx-auto grid min-h-[70vh] max-w-[1440px] place-items-center px-5"><div className="text-center"><p className="mb-2 font-display text-xl font-bold">NFT não encontrado</p><p className="mb-5 text-xs text-[var(--text-muted)]">Esse item pode ter sido removido ou o endereço está incorreto.</p><Button asChild className="bg-[var(--accent)] text-[#21150d]"><Link to="/">Voltar ao mercado</Link></Button></div></main>
 
   const related = nfts.filter((nft) => nft.id !== item.id && nft.category === item.category).slice(0, 5)
@@ -69,11 +69,12 @@ export function NFTDetailsPage() {
 
   return (
     <main className="mx-auto min-h-[70vh] w-full max-w-[1440px] px-[6.4%] pb-12 pt-7 max-sm:px-[18px]">
+      <link rel="preload" as="image" href={item.image} fetchPriority="high" />
       <div className="mb-5 flex items-center gap-2 text-[10px] text-[var(--text-muted)]"><Link to="/" className="hover:text-[var(--accent)]">Início</Link><ChevronRight size={12} /><Link to="/" hash="explorar" className="hover:text-[var(--accent)]">Mercado</Link><ChevronRight size={12} /><span className="truncate text-[var(--text)]">{item.name}</span></div>
       <section className="grid gap-7 lg:grid-cols-[minmax(0,1.1fr)_minmax(330px,.9fr)] lg:gap-8">
         <div className="grid grid-cols-[58px_minmax(0,1fr)] gap-3 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-4">
           <div className="flex flex-col gap-2">{images.map((image, index) => <button type="button" key={index} onClick={() => setSelectedImage(index)} aria-label={`Ver imagem ${index + 1}`} aria-pressed={selectedImage === index} className={`aspect-square overflow-hidden rounded-sm border ${selectedImage === index ? 'border-[var(--accent)]' : 'border-[var(--border-soft)]'}`}><img src={image} alt="" className="size-full object-cover" style={{ objectPosition: ['center', '50% 28%', 'center 75%', '60% center'][index] }} /></button>)}</div>
-          <div className="relative aspect-square overflow-hidden rounded-sm bg-[var(--surface)]"><img src={images[selectedImage]} alt={item.name} className="size-full object-cover" style={{ objectPosition: galleryPosition }} /><span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-[#17110fcf] text-[var(--text)]"><ZoomIn size={16} /></span></div>
+          <div className="relative aspect-square overflow-hidden rounded-sm bg-[var(--surface)]"><img src={images[selectedImage]} alt={item.name} fetchPriority="high" decoding="async" className="size-full object-cover" style={{ objectPosition: galleryPosition }} /><span className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-[#17110fcf] text-[var(--text)]"><ZoomIn size={16} /></span></div>
         </div>
         <div className="space-y-4">
           <div><p className="mb-1 text-[10px] text-[var(--text-muted)]">{item.collection} <span className="text-[var(--accent)]">· Coleção verificada</span></p><h1 className="font-display text-2xl font-bold sm:text-3xl">{item.name}</h1><div className="mt-2 flex flex-wrap items-center gap-3 text-[10px] text-[var(--text-muted)]"><span>Criado por <b className="text-[var(--text)]">{item.artist}</b> <span className="text-[var(--text-subtle)]">{item.artistHandle}</span></span><span className="inline-flex items-center gap-1 text-[var(--accent)]"><Star size={12} fill="currentColor" /> 4,9 <span className="text-[var(--text-muted)]">· {item.reviews} avaliações de colecionadores</span></span></div></div>

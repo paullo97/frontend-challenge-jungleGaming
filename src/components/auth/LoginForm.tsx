@@ -1,6 +1,8 @@
 import { useState, type SubmitEvent } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { Button } from '../ui/button'
+import axios from 'axios'
+import type { ApiErrorBody } from '../../features/auth/auth.types'
 import { Input } from '../ui/input'
 import { SocialLoginButtons } from './SocialLoginButtons'
 import { useLoginAccount } from '@/features/auth/auth.queries'
@@ -19,15 +21,16 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
       return
     }
 
-    try{
+    try {
       await loginMutation.mutateAsync({
         email: String(values.get("email") ?? ""),
         password: String(values.get("password") ?? ""),
       });
       loginMutation.reset();
       onSuccess();
-    } catch (error: { response: { data: { error: { message: string } } } } | any) {
-      setMessage(error.response.data.error.message ?? 'Ocorreu um erro ao tentar entrar. Por favor, tente novamente.');
+    } catch (error) {
+      const message = axios.isAxiosError<ApiErrorBody>(error) ? error.response?.data?.error?.message : undefined
+      setMessage(message ?? 'Ocorreu um erro ao tentar entrar. Por favor, tente novamente.')
       loginMutation.reset();
     }
   }

@@ -1,4 +1,5 @@
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse, ws } from "msw";
+import { toSocketIo } from '@mswjs/socket.io-binding';
 import {
   isAuthSession,
   type AuthSession,
@@ -7,6 +8,7 @@ import {
   type RegisterPayload,
 } from "../features/auth/auth.types";
 import type { CollectorProfile, CollectorWallet, UpdateProfilePayload, WalletPayload, ChangePasswordPayload } from "../features/profile/profile.types";
+import { ordersStorageKey, type MockOrder } from '../features/cart/cart.storage'
 import { nfts } from "../features/catalog/catalog.data";
 import type { CatalogParams } from "../features/catalog/catalog.types";
 
@@ -113,10 +115,43 @@ function validationError(message: string, field?: string) {
   );
 }
 
+// Socket.IO's WebSocketHandler normalizes `/socket.io/` to the server root before matching.
+const realtimeChannel = ws.link(/^wss?:\/\/[^/]+\/?$/);
+const realtimeHandler = realtimeChannel.addEventListener('connection', (connection) => {
+  const realtime = toSocketIo(connection);
+  realtime.client.on('client:subscribe', (_event, payload: { userId?: string; scenario?: string; orderId?: string }) => {
+    if (payload.scenario === 'nft-update' || payload.scenario === 'nft-update-duplicates') {
+      setTimeout(() => {
+        realtime.client.emit('nft.updated', { id: 'kurio-001', version: 2, price: '1.39', available: 0 });
+        if (payload.scenario === 'nft-update-duplicates') {
+          realtime.client.emit('nft.updated', { id: 'kurio-001', version: 2, price: '1.39', available: 0 });
+          realtime.client.emit('nft.updated', { id: 'kurio-001', version: 1, price: '0.89', available: 1 });
+        }
+      }, 100);
+    }
+    if (payload.orderId && payload.userId && (payload.scenario === 'order-confirmed' || payload.scenario === 'order-rejected')) {
+      const status = payload.scenario === 'order-confirmed' ? 'confirmed' : 'rejected';
+      setTimeout(() => realtime.client.emit('order.updated', {
+        id: payload.orderId,
+        userId: payload.userId,
+        version: 2,
+        status,
+        transactionId: status === 'confirmed' ? `0x${crypto.randomUUID().replaceAll('-', '')}` : undefined,
+      }), 120);
+    }
+  });
+});
+
 export const handlers = [
+  realtimeHandler,
   http.get("/api/health", () => HttpResponse.json({ status: "ok" })),
 
-  http.get("/api/nfts", ({ request }) => {
+  http.get("/api/nfts", async ({ request }) => {
+    const scenario = request.headers.get('x-kurio-test-scenario');
+    if (scenario === 'catalog-slow') await delay(800);
+    if (scenario === 'catalog-http-error') {
+      return HttpResponse.json({ error: { code: 'MOCK_CATALOG_DOWN', message: 'Catálogo temporariamente indisponível.' } }, { status: 503 });
+    }
     const url = new URL(request.url);
     const params: CatalogParams = {
       q: url.searchParams.get('q') || undefined,
@@ -170,7 +205,7 @@ export const handlers = [
   http.post("/api/auth/register", async ({ request }) => {
     let payload: RegisterPayload;
     try {
-      const body: any = await request.json();
+      const body: unknown = await request.json();
       if (!body || typeof body !== "object")
         return validationError("Confira os dados enviados.");
       payload = body as RegisterPayload;
@@ -237,7 +272,7 @@ export const handlers = [
   http.post("/api/auth/login", async ({ request }) => {
     let payload: LoginPayload;
     try {
-      const body: any = await request.json();
+      const body: unknown = await request.json();
       if (!body || typeof body !== "object")
         return validationError("Confira os dados enviados.");
       payload = body as LoginPayload;
@@ -365,6 +400,39 @@ export const handlers = [
     const updatedUser = { ...user, passwordHash: await hashPassword(payload.newPassword) };
     writeStore({ ...store, users: store.users.map((item) => item.id === user.id ? updatedUser : item) });
     return HttpResponse.json({ changed: true });
+  }),
+
+  http.post('/api/orders', async ({ request }) => {
+    const store = readStore()
+    const user = getCurrentUser(store)
+    if (!user) return unauthorized()
+    const scenario = request.headers.get('x-kurio-test-scenario')
+    let order: MockOrder
+    try {
+      order = await request.json() as MockOrder
+    } catch {
+      return validationError('Não foi possível interpretar o pedido.')
+    }
+    if (!order.id || !Array.isArray(order.items) || order.items.length === 0) {
+      return validationError('O pedido precisa ter ao menos um NFT.', 'items')
+    }
+    const storageKey = ordersStorageKey(user.id)
+    const orders = JSON.parse(localStorage.getItem(storageKey) ?? '[]') as MockOrder[]
+    const existing = orders.find((item) => item.id === order.id)
+    if (existing?.status === 'confirmed') return HttpResponse.json(existing)
+    if (scenario === 'payment-error') {
+      return HttpResponse.json({ error: { code: 'PAYMENT_DECLINED', message: 'Pagamento recusado pela carteira simulada. Tente novamente.' } }, { status: 402 })
+    }
+    if (scenario === 'payment-timeout' && !existing) {
+      const pending = { ...order, status: 'pending' as const, version: 1 }
+      localStorage.setItem(storageKey, JSON.stringify([pending, ...orders]))
+      return HttpResponse.json({ error: { code: 'PAYMENT_TIMEOUT', message: 'A confirmação demorou. Você pode tentar novamente sem duplicar o pedido.' } }, { status: 504 })
+    }
+    const confirmed = existing
+      ? { ...existing, status: 'confirmed' as const, version: (existing.version ?? 1) + 1 }
+      : { ...order, status: 'confirmed' as const, version: 1 }
+    localStorage.setItem(storageKey, JSON.stringify([confirmed, ...orders.filter((item) => item.id !== order.id)]))
+    return HttpResponse.json(confirmed, { status: existing ? 200 : 201 })
   }),
 
   http.get("/api/wallets", () => {
