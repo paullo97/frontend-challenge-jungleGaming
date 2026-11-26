@@ -8,6 +8,9 @@ import { HomePage } from "./views/HomePage";
 import { ProfilePage } from "./views/ProfilePage";
 import { WalletsPage } from "./views/WalletsPage";
 import { NFTDetailsPage } from "./views/NFTDetailsPage";
+import { CartPage } from "./views/CartPage";
+import { CheckoutPage } from "./views/CheckoutPage";
+import { OrderConfirmationPage } from "./views/OrderConfirmationPage";
 import { NotFoundPage } from "./views/NotFoundPage";
 import type { AuthMode } from "./components/auth/auth.types";
 import { sessionQueryKey } from "./features/auth/auth.queries";
@@ -68,4 +71,25 @@ export const nftDetailsRoute = createRoute({
   component: NFTDetailsPage,
 });
 
-export const routeTree = rootRoute.addChildren([homeRoute, profileRoute, walletsRoute, nftDetailsRoute]);
+export const cartRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/cart",
+  beforeLoad: ({ context }) => requireSession(context),
+  component: CartPage,
+});
+
+export const checkoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/checkout",
+  beforeLoad: ({ context }) => requireSession(context),
+  component: CheckoutPage,
+});
+
+export const orderConfirmationRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/order-confirmation",
+  validateSearch: (search: Record<string, unknown>): { orderId?: string } => ({ orderId: typeof search.orderId === 'string' ? search.orderId : undefined }),
+  component: OrderConfirmationPage,
+});
+
+export const routeTree = rootRoute.addChildren([homeRoute, profileRoute, walletsRoute, nftDetailsRoute, cartRoute, checkoutRoute, orderConfirmationRoute]);
