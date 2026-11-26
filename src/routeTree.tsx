@@ -6,11 +6,23 @@ import {
 import type { QueryClient } from "@tanstack/react-query";
 import { HomePage } from "./views/HomePage";
 import { ProfilePage } from "./views/ProfilePage";
+import { WalletsPage } from "./views/WalletsPage";
 import { NotFoundPage } from "./views/NotFoundPage";
 import type { AuthMode } from "./components/auth/auth.types";
 import { sessionQueryKey } from "./features/auth/auth.queries";
 import { getSession } from "./features/auth/auth.api";
 import { RootLayout } from "./components/layout/RootLayout";
+
+async function requireSession(context: { queryClient: QueryClient }) {
+  const session = await context.queryClient.query({
+    queryKey: sessionQueryKey,
+    queryFn: getSession,
+    staleTime: 0,
+  });
+  if (!session) {
+    throw redirect({ to: "/", search: { auth: "login" } });
+  }
+}
 
 const rootRoute = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   component: RootLayout,
@@ -31,20 +43,15 @@ export const homeRoute = createRoute({
 export const profileRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/profile",
-  beforeLoad: async ({ context }) => {
-    const session = await context.queryClient.query({
-      queryKey: sessionQueryKey,
-      queryFn: getSession,
-      staleTime: 0, // Pra pedir uma verificação atual!!!!!11!
-    })
-
-    if (!session) {
-      throw redirect({
-        to: "/",
-        search: { auth: "login" },
-      });
-    }
-  },
+  beforeLoad: ({ context }) => requireSession(context),
   component: ProfilePage,
 });
-export const routeTree = rootRoute.addChildren([homeRoute, profileRoute]);
+
+export const walletsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/profile/wallets",
+  beforeLoad: ({ context }) => requireSession(context),
+  component: WalletsPage,
+});
+
+export const routeTree = rootRoute.addChildren([homeRoute, profileRoute, walletsRoute]);
