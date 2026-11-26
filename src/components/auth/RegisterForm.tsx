@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { AxiosError } from "axios";
 import { Button } from "../ui/button";
@@ -18,7 +18,7 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
   const [apiErrorField, setApiErrorField] = useState<string | undefined>();
   const registerMutation = useRegisterAccount();
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     if (values.get("password") !== values.get("confirmPassword")) {

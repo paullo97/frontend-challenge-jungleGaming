@@ -1,17 +1,35 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { SocialLoginButtons } from './SocialLoginButtons'
+import { useLoginAccount } from '@/features/auth/auth.queries'
 
 export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
+  const loginMutation = useLoginAccount();
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setMessage('A autenticação será conectada à API simulada na próxima etapa.')
-    onSuccess()
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+
+    if(values.get("email") === "" || values.get("password") === "") {
+      setMessage('Por favor, preencha todos os campos obrigatórios.')
+      return
+    }
+
+    try{
+      await loginMutation.mutateAsync({
+        email: String(values.get("email") ?? ""),
+        password: String(values.get("password") ?? ""),
+      });
+      loginMutation.reset();
+      onSuccess();
+    } catch (error: { response: { data: { error: { message: string } } } } | any) {
+      setMessage(error.response.data.error.message ?? 'Ocorreu um erro ao tentar entrar. Por favor, tente novamente.');
+      loginMutation.reset();
+    }
   }
 
   return (
@@ -34,7 +52,7 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
       </label>
       <div className="flex justify-end"><a className="text-[9px] text-[var(--accent)] hover:underline" href="#recuperar-senha">Esqueceu a senha?</a></div>
       <Button type="submit" className="h-9 w-full rounded bg-[var(--accent)] text-[11px] font-bold text-[#21150d] hover:bg-[var(--accent-hover)]">Entrar</Button>
-      {message && <p role="status" className="text-center text-[10px] text-[var(--text-muted)]">{message}</p>}
+      {message && <p role="status" className="text-center font-bold text-[14px] text-[var(--destructive)]">{message}</p>}
       <SocialLoginButtons />
     </form>
   )
