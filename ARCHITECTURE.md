@@ -19,10 +19,34 @@ As ilustrações originais continuam em PNG em `src/img`; a interface usa deriva
 
 ## Dados e contratos
 
-- A camada de interface usa Axios para chamadas REST. O TanStack Query mantém em cache sessão, catálogo, perfil e carteiras; as mutations atualizam ou invalidam as consultas relacionadas.
-- O MSW fornece os handlers REST para sessão, catálogo, favoritos, carrinho, cotações, perfil, senha, carteiras e pedidos. Usuários de demonstração, sessão, perfil, carteiras, carrinho, favoritos, cotações e pedidos são isolados por `userId` no `localStorage`.
-- A senha existe apenas no mock de autenticação e é representada por um derivado PBKDF2. Isso é uma simulação local, não autenticação pronta para produção.
-- `POST /api/orders` recebe o pedido da tela de pagamento. A chave estável do pedido evita duplicação durante retentativas; cenários `payment-error` e `payment-timeout` retornam recusa ou timeout simulados. No timeout, o mock persiste o pedido pendente e a repetição do mesmo ID confirma esse pedido.
+### Contratos REST
+
+Todas as respostas usam JSON. Respostas de erro seguem `{ error: { code, message, field? } }`; os códigos representam validação 400, sessão não autenticada 401, recusa/transição inválida 402/409/504 e recurso inexistente 404.
+
+| Área | Contratos principais |
+| --- | --- |
+| Sessão | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/session`, `POST /api/auth/logout` |
+| Catálogo | `GET /api/nfts?q=&category=&sort=&page=&min=&max=&available=&auction=`, `GET /api/nfts/:nftId` |
+| Favoritos | `GET /api/favorites`, `POST /api/favorites`, `DELETE /api/favorites/:nftId` |
+| Carrinho | `GET /api/cart`, `POST /api/cart/items`, `PATCH /api/cart/items/:nftId`, `DELETE /api/cart/items/:nftId` |
+| Cotação | `POST /api/quote` recebe itens e cupom e devolve subtotal, desconto, taxa de rede e total em ETH como strings |
+| Pedidos | `GET /api/orders`, `GET /api/orders/:orderId`, `POST /api/orders` com `Idempotency-Key` |
+| Perfil | `GET /api/profile`, `PUT /api/profile`, `PUT /api/profile/password` |
+| Carteiras | `GET /api/wallets`, `POST /api/wallets`, `PATCH /api/wallets/:walletId`, `DELETE /api/wallets/:walletId` |
+
+O preço e a cotação trafegam em strings decimais e os cálculos usam `BigInt` em milésimos de ETH para evitar perda de precisão. Quantidades são inteiros positivos. `POST /api/orders` valida a cotação atual, cupom, disponibilidade e o fingerprint do pedido. Reutilizar uma chave de idempotência com conteúdo diferente devolve 409; repetir o mesmo conteúdo retorna o mesmo pedido ou mantém o estado pendente.
+
+### Sessão e isolamento
+
+A sessão é recuperada pelo `GET /api/auth/session` no TanStack Query. Logout cancela consultas privadas, remove dados privados do cache, limpa a sessão de memória e encerra a conexão Socket.IO da sessão anterior. Usuários, perfil, carteiras, carrinho, cupom, favoritos, cotações e pedidos são persistidos em chaves separadas por `userId` no `localStorage`. Itens de visitante têm uma chave separada e são migrados ao primeiro login/cadastro.
+
+A senha existe apenas no mock e é armazenada como derivado PBKDF2 com salt, não como texto puro. Isso é uma simulação local, não substitui autenticação segura de servidor.
+
+### Carrinho e cache
+
+O carrinho persistido é a fonte de item/quantidade enquanto o usuário navega. O TanStack Query mantém sessão por 60 segundos, catálogo por 30 segundos e detalhes por 60 segundos. A cotação tem `staleTime: 0` e não faz retry automático. Mutations de perfil, carteira e favoritos atualizam ou invalidam as consultas relacionadas. Logout usa `gcTime: 0` para as mutations e remove consultas privadas.
+
+O filtro e a página do catálogo ficam na URL. A chave da consulta inclui todos os parâmetros para evitar mistura entre resultados. Quando o carrinho muda, o desconto e o total são recalculados por uma nova cotação REST.
 
 ## Socket.IO e reconciliação
 
@@ -34,6 +58,8 @@ O app usa `socket.io-client` com transporte WebSocket (`/socket.io`). O cliente 
 - Ao reconectar, o cliente reenvia a inscrição e solicita novamente os pedidos pendentes. O refresh também cria uma conexão nova e reinscreve a sessão.
 
 O adaptador usado é uma ponte de protocolo para os mocks, não um servidor Socket.IO completo. O README do pacote limita a conexão simulada ao namespace padrão e eventos textuais; recursos como namespaces customizados, ACKs, anexos binários e salas não são usados. Em produção, configure o endereço Socket.IO real em `VITE_SOCKET_URL` e substitua o transporte simulado por um servidor.
+
+Os eventos são aplicados pelo `socket.io-client`, não por setters diretos da UI. Ao conectar, o cliente reenvia `client:subscribe`, invalida/refaz consultas REST do catálogo e consulta cada pedido pendente pela API. Qualquer consulta antiga não deve sobrescrever uma versão mais nova: o cliente mantém mapas de versão por NFT e pedido. Eventos de outro `userId` são ignorados. O listener é removido e o socket é desconectado no teardown da ponte ou na troca de sessão.
 
 ## Carrinho e checkout
 

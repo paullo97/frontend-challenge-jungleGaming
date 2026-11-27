@@ -8,7 +8,9 @@ export const nftQueryKey = (id: string) => ['nft', id] as const
 
 export function useCatalog(params: CatalogParams) {
   const isDefaultCatalog = Object.values(params).every((value) => value === undefined)
-  const scenario = import.meta.env.DEV ? sessionStorage.getItem('kurio.test-scenario') : null
+  const scenario = import.meta.env.DEV || import.meta.env.VITE_ENABLE_MOCKS === 'true'
+    ? sessionStorage.getItem('kurio.test-scenario')
+    : null
   const hasInitialData = isDefaultCatalog && scenario !== 'catalog-slow' && scenario !== 'catalog-http-error'
 
   return useQuery({

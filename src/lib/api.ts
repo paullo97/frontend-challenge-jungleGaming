@@ -19,7 +19,7 @@ api.interceptors.request.use(async (config) => {
   return config
 })
 
-if (import.meta.env.DEV) {
+if (import.meta.env.DEV || import.meta.env.VITE_ENABLE_MOCKS === 'true') {
   api.interceptors.request.use((config) => {
     const scenario = sessionStorage.getItem('kurio.test-scenario')
     if (scenario) config.headers.set('x-kurio-test-scenario', scenario)

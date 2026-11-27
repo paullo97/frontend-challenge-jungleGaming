@@ -1,5 +1,64 @@
 # Desafio Frontend — Marketplace de NFTs
 
+## Entrega da solução
+
+- Repositório: [paullo97/frontend-challenge-jungleGaming](https://github.com/paullo97/frontend-challenge-jungleGaming)
+- Aplicação pública: informe aqui a URL final publicada na Vercel.
+- O checkout atual executa em modo demonstrativo com MSW; não são necessários credenciais privadas, banco remoto ou backend de produção.
+
+### Setup reproduzível
+
+Requisitos: Node.js 20+ e npm.
+
+```bash
+npm install
+npm run dev
+```
+
+A aplicação ficará disponível em `http://localhost:5173`. Para uma cópia limpa, remova `node_modules` e execute `npm install` novamente; o `package-lock.json` fixa as dependências.
+
+### Variáveis de ambiente
+
+| Variável | Padrão | Uso |
+| --- | --- | --- |
+| `VITE_ENABLE_MOCKS` | `true` em `.env.mocked` | Ativa o MSW no desenvolvimento e no build demonstrativo. |
+| `VITE_API_URL` | `/api` | URL base usada pelo Axios. |
+| `VITE_SOCKET_URL` | origem atual da página | Origem usada pelo `socket.io-client`. |
+| `LIGHTHOUSE_BASE_URL` | `http://127.0.0.1:4174` | Override opcional da URL auditada pelo Lighthouse. |
+
+O projeto inclui `.env.mocked`; não há configuração privada obrigatória. Para usar outro backend REST ou Socket.IO, defina `VITE_API_URL` e `VITE_SOCKET_URL` e desative ou substitua a ativação dos mocks.
+
+### Credenciais fictícias
+
+Não existe usuário pré-semeado. Cadastre uma conta pela rota `/?auth=register`; use, por exemplo:
+
+- Nome: `Colecionador Teste`
+- E-mail: `colecionador@example.test`
+- Senha: `KurioTeste123!`
+
+A mesma senha pode ser usada em login/logout em `/?auth=login`. Para testar isolamento com duas contas, cadastre uma segunda conta com outro e-mail e alterne com logout. A senha é protegida apenas por derivado PBKDF2 no mock local e não representa autenticação segura de servidor.
+
+### Seleção e reset dos cenários
+
+No console do navegador:
+
+```javascript
+sessionStorage.setItem('kurio.test-scenario', 'catalog-slow')
+location.reload()
+```
+
+Remova o cenário ou limpe todo o estado demonstrativo:
+
+```javascript
+sessionStorage.removeItem('kurio.test-scenario')
+location.reload()
+
+// Reset completo de usuários, sessão, perfil, carteiras, carrinho, favoritos e pedidos
+localStorage.clear()
+sessionStorage.clear()
+location.reload()
+```
+
 Implemente o **NFT Marketplace** em React e TypeScript, seguindo o [layout no Figma](https://www.figma.com/design/Ff0SksUi7UFtPWUO8kyNtw/Frontend-Challenge?node-id=0-1).
 
 O desafio avalia fidelidade visual, qualidade das interações, integração com APIs, gerenciamento de estado assíncrono, tempo real, acessibilidade e performance.

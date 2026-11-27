@@ -68,7 +68,9 @@ export function RealtimeBridge() {
     void import('../../lib/socket').then(({ socket }) => {
       if (!active) return
       connectedSocket = socket
-      const scenario = import.meta.env.DEV ? sessionStorage.getItem('kurio.test-scenario') : null
+      const scenario = import.meta.env.DEV || import.meta.env.VITE_ENABLE_MOCKS === 'true'
+        ? sessionStorage.getItem('kurio.test-scenario')
+        : null
       onConnect = () => {
         socket.emit('client:subscribe', { userId, scenario })
         void queryClient.invalidateQueries({ queryKey: ['nfts'] })
